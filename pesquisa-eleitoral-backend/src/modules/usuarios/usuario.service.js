@@ -1,0 +1,173 @@
+const prisma = require('../../shared/prisma')
+const bcrypt = require('bcryptjs')
+
+async function criarEntrevistado(nome, email, idade = null, endereco = null) {
+  // Verificar se email já existe
+  const usuarioExistente = await prisma.usuario.findUnique({
+    where: { email }
+  })
+
+  if (usuarioExistente) {
+    throw new Error('Email já cadastrado')
+  }
+
+  // Obter perfil ENTREVISTADO
+  const perfilEntrevistado = await prisma.perfil.findUnique({
+    where: { nome: 'ENTREVISTADO' }
+  })
+
+  if (!perfilEntrevistado) {
+    throw new Error('Perfil ENTREVISTADO não encontrado')
+  }
+
+  // Gerar senha aleatória
+  const senhaTemporaria = Math.random().toString(36).slice(2, 10)
+  const senhaHash = await bcrypt.hash(senhaTemporaria, 10)
+
+  // Criar novo usuário entrevistado
+  const usuario = await prisma.usuario.create({
+    data: {
+      nome,
+      email,
+      senha: senhaHash,
+      idade,
+      endereco,
+      perfilId: perfilEntrevistado.id
+    },
+    include: { perfil: true }
+  })
+
+  return {
+    usuario: {
+      id: usuario.id,
+      nome: usuario.nome,
+      email: usuario.email,
+      idade: usuario.idade,
+      endereco: usuario.endereco,
+      perfil: usuario.perfil.nome
+    },
+    senhaTemporaria,
+    message: 'Entrevistado criado com sucesso'
+  }
+}
+
+async function obterEntrevistados() {
+  const perfilEntrevistado = await prisma.perfil.findUnique({
+    where: { nome: 'ENTREVISTADO' }
+  })
+
+  if (!perfilEntrevistado) {
+    throw new Error('Perfil ENTREVISTADO não encontrado')
+  }
+
+  const usuarios = await prisma.usuario.findMany({
+    where: { perfilId: perfilEntrevistado.id },
+    select: {
+      id: true,
+      nome: true,
+      email: true,
+      idade: true,
+      endereco: true,
+      perfil: true
+    }
+  })
+
+  return usuarios
+}
+
+async function obterEntrevistadoPorId(id) {
+  const usuario = await prisma.usuario.findUnique({
+    where: { id },
+    include: { perfil: true }
+  })
+
+  if (!usuario) {
+    throw new Error('Usuário não encontrado')
+  }
+
+  const perfilEntrevistado = await prisma.perfil.findUnique({
+    where: { nome: 'ENTREVISTADO' }
+  })
+
+  if (usuario.perfilId !== perfilEntrevistado.id) {
+    throw new Error('Usuário não é um entrevistado')
+  }
+
+  return {
+    id: usuario.id,
+    nome: usuario.nome,
+    email: usuario.email,
+    idade: usuario.idade,
+    endereco: usuario.endereco,
+    perfil: usuario.perfil.nome
+  }
+}
+
+async function atualizarEntrevistado(id, nome, idade, endereco) {
+  const usuario = await prisma.usuario.findUnique({
+    where: { id }
+  })
+
+  if (!usuario) {
+    throw new Error('Usuário não encontrado')
+  }
+
+  const perfilEntrevistado = await prisma.perfil.findUnique({
+    where: { nome: 'ENTREVISTADO' }
+  })
+
+  if (usuario.perfilId !== perfilEntrevistado.id) {
+    throw new Error('Usuário não é um entrevistado')
+  }
+
+  const usuarioAtualizado = await prisma.usuario.update({
+    where: { id },
+    data: {
+      nome: nome || usuario.nome,
+      idade: idade !== undefined ? idade : usuario.idade,
+      endereco: endereco || usuario.endereco
+    },
+    include: { perfil: true }
+  })
+
+  return {
+    id: usuarioAtualizado.id,
+    nome: usuarioAtualizado.nome,
+    email: usuarioAtualizado.email,
+    idade: usuarioAtualizado.idade,
+    endereco: usuarioAtualizado.endereco,
+    perfil: usuarioAtualizado.perfil.nome
+  }
+}
+
+async function deletarEntrevistado(id) {
+  const usuario = await prisma.usuario.findUnique({
+    where: { id }
+  })
+
+  if (!usuario) {
+    throw new Error('Usuário não encontrado')
+  }
+
+  const perfilEntrevistado = await prisma.perfil.findUnique({
+    where: { nome: 'ENTREVISTADO' }
+  })
+
+  if (usuario.perfilId !== perfilEntrevistado.id) {
+    throw new Error('Usuário não é um entrevistado')
+  }
+
+  await prisma.usuario.delete({
+    where: { id }
+  })
+
+  return { message: 'Entrevistado deletado com sucesso' }
+}
+
+module.exports = {
+  criarEntrevistado,
+  obterEntrevistados,
+  obterEntrevistadoPorId,
+  atualizarEntrevistado,
+  deletarEntrevistado
+}
