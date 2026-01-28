@@ -2,13 +2,15 @@ const prisma = require('../../shared/prisma')
 const bcrypt = require('bcryptjs')
 
 async function criarEntrevistado(nome, email, idade = null, endereco = null) {
-  // Verificar se email já existe
-  const usuarioExistente = await prisma.usuario.findUnique({
-    where: { email }
-  })
+  // Verificar se email já existe (só se email foi fornecido)
+  if (email) {
+    const usuarioExistente = await prisma.usuario.findUnique({
+      where: { email }
+    })
 
-  if (usuarioExistente) {
-    throw new Error('Email já cadastrado')
+    if (usuarioExistente) {
+      throw new Error('Email já cadastrado')
+    }
   }
 
   // Obter perfil ENTREVISTADO
@@ -20,15 +22,20 @@ async function criarEntrevistado(nome, email, idade = null, endereco = null) {
     throw new Error('Perfil ENTREVISTADO não encontrado')
   }
 
-  // Gerar senha aleatória
-  const senhaTemporaria = Math.random().toString(36).slice(2, 10)
-  const senhaHash = await bcrypt.hash(senhaTemporaria, 10)
+  // Gerar senha aleatória apenas se email for fornecido
+  let senhaTemporaria = null
+  let senhaHash = null
+  
+  if (email) {
+    senhaTemporaria = Math.random().toString(36).slice(2, 10)
+    senhaHash = await bcrypt.hash(senhaTemporaria, 10)
+  }
 
   // Criar novo usuário entrevistado
   const usuario = await prisma.usuario.create({
     data: {
       nome,
-      email,
+      email: email || null,
       senha: senhaHash,
       idade,
       endereco,

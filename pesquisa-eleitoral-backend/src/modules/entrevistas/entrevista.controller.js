@@ -51,7 +51,7 @@ async function listar(req, res) {
 async function responder(req, res) {
   try {
     const { id } = req.params
-    const { questaoId, opcaoId, justificativa } = req.body
+    const { questaoId, opcaoTexto, justificativa } = req.body
 
     if (!questaoId) {
       return res.status(400).json({
@@ -62,7 +62,7 @@ async function responder(req, res) {
     const resultado = await entrevistaService.responderQuestao(
       parseInt(id),
       questaoId,
-      opcaoId,
+      opcaoTexto,
       justificativa
     )
 

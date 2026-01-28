@@ -4,7 +4,7 @@ import { useColorScheme } from '../hooks/useColorScheme'
 import { Colors } from '../theme/colors'
 
 type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'link'
+  type?: 'default' | 'defaultSemiBold' | 'title' | 'link'
 }
 
 export function ThemedText({ style, type = 'default', ...props }: ThemedTextProps) {
@@ -16,6 +16,7 @@ export function ThemedText({ style, type = 'default', ...props }: ThemedTextProp
       style={[
         { color },
         type === 'title' && styles.title,
+        type === 'defaultSemiBold' && styles.defaultSemiBold,
         type === 'link' && styles.link,
         style,
       ]}
@@ -28,6 +29,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
+  },
+  defaultSemiBold: {
+    fontWeight: '600',
   },
   link: {
     color: '#0a7ea4',

@@ -13,7 +13,8 @@ import { router } from 'expo-router'
 
 import { ThemedText } from '../src/components/ThemedText'
 import { ThemedView } from '../src/components/ThemedView'
-import { loginApi } from '../src/services/api'
+import { loginApi, setAuthToken } from '../src/services/api'
+import { setSession } from '../src/stores/session'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -31,6 +32,8 @@ export default function Login() {
     try {
       setLoading(true)
       const data = await loginApi(email, senha)
+      setSession(data.usuario, data.token)
+      setAuthToken(data.token)
       Alert.alert('Sucesso', `Bem-vindo, ${data.usuario.nome}`)
       router.replace('/cidadao')
     } catch (err: any) {

@@ -15,8 +15,8 @@ model Perfil {
 model Usuario {
   id        Int        @id @default(autoincrement())
   nome      String
-  email     String     @unique
-  senha     String
+  email     String?    @unique
+  senha     String?
   idade     Int?
   endereco  String?
   perfilId  Int
@@ -38,18 +38,10 @@ model Questao {
   id              Int        @id @default(autoincrement())
   questionarioId  Int
   enunciado       String
-  tipo            String
+  justificativa   String?
+  opcoes          Json       @default("[]")
   questionario    Questionario @relation(fields: [questionarioId], references: [id])
-  opcoes          Opcao[]
   respostas       Resposta[]
-}
-
-model Opcao {
-  id        Int     @id @default(autoincrement())
-  questaoId Int
-  texto     String
-  questao   Questao @relation(fields: [questaoId], references: [id])
-  respostas Resposta[]
 }
 
 model Entrevista {
@@ -71,11 +63,10 @@ model Resposta {
   id          Int      @id @default(autoincrement())
   questaoId   Int
   entrevistaId Int
-  opcaoId     Int?
+  opcaoTexto  String?
   justificativa String?
   createdAt   DateTime @default(now())
 
   questao   Questao   @relation(fields: [questaoId], references: [id])
   entrevista Entrevista @relation(fields: [entrevistaId], references: [id], onDelete: Cascade)
-  opcao     Opcao?    @relation(fields: [opcaoId], references: [id])
 }

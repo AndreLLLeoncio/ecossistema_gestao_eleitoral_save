@@ -44,11 +44,7 @@ async function iniciarEntrevista(questionarioId, usuarioId, pesquisadorId) {
     include: {
       questionario: {
         include: {
-          questoes: {
-            include: {
-              opcoes: true
-            }
-          }
+          questoes: true
         }
       },
       usuario: true,
@@ -65,20 +61,12 @@ async function obterEntrevista(id) {
     include: {
       questionario: {
         include: {
-          questoes: {
-            include: {
-              opcoes: true
-            }
-          }
+          questoes: true
         }
       },
       usuario: true,
       pesquisador: true,
-      respostas: {
-        include: {
-          opcao: true
-        }
-      }
+      respostas: true
     }
   })
 
@@ -124,7 +112,7 @@ async function listarEntrevistas(filtros = {}) {
   return entrevistas
 }
 
-async function responderQuestao(entrevistaId, questaoId, opcaoId, justificativa) {
+async function responderQuestao(entrevistaId, questaoId, opcaoTexto, justificativa) {
   // Validar entrevista
   const entrevista = await prisma.entrevista.findUnique({
     where: { id: entrevistaId }
@@ -147,26 +135,14 @@ async function responderQuestao(entrevistaId, questaoId, opcaoId, justificativa)
     throw new Error('Questão não pertence a este questionário')
   }
 
-  // Validação por tipo de questão
-  const tipo = (questao.tipo || '').toLowerCase()
-
-  if (tipo === 'multipla_escolha') {
-    if (!opcaoId) {
-      throw new Error('opcaoId é obrigatório para questão de múltipla escolha')
-    }
-    const opcao = await prisma.opcao.findUnique({ where: { id: opcaoId } })
-    if (!opcao || opcao.questaoId !== questaoId) {
+  // Validar que opcaoTexto é válido (está na lista de opções JSON)
+  if (opcaoTexto) {
+    const opcoes = Array.isArray(questao.opcoes) ? questao.opcoes : []
+    const opcaoValida = opcoes.some(op => op.texto === opcaoTexto)
+    
+    if (!opcaoValida) {
       throw new Error('Opção inválida para esta questão')
     }
-    // justificativa opcional
-  } else if (tipo === 'aberta') {
-    const texto = (justificativa || '').trim()
-    if (!texto) {
-      throw new Error('justificativa é obrigatória para questão aberta')
-    }
-    // garantir que opcaoId não seja usado em abertas
-    opcaoId = null
-    justificativa = texto
   }
 
   // Verificar se já respondeu essa questão
@@ -182,11 +158,8 @@ async function responderQuestao(entrevistaId, questaoId, opcaoId, justificativa)
     return await prisma.resposta.update({
       where: { id: respostaExistente.id },
       data: {
-        opcaoId,
+        opcaoTexto,
         justificativa
-      },
-      include: {
-        opcao: true
       }
     })
   }
@@ -196,11 +169,8 @@ async function responderQuestao(entrevistaId, questaoId, opcaoId, justificativa)
     data: {
       entrevistaId,
       questaoId,
-      opcaoId,
+      opcaoTexto,
       justificativa
-    },
-    include: {
-      opcao: true
     }
   })
 }
@@ -221,11 +191,11 @@ async function responderMultiplas(entrevistaId, respostas) {
 
   const resultados = []
   for (const r of respostas) {
-    const { questaoId, opcaoId, justificativa } = r
+    const { questaoId, opcaoTexto, justificativa } = r
     if (!questaoId) {
       throw new Error('Cada item deve conter questaoId')
     }
-    const resp = await responderQuestao(entrevistaId, questaoId, opcaoId, justificativa)
+    const resp = await responderQuestao(entrevistaId, questaoId, opcaoTexto, justificativa)
     resultados.push(resp)
   }
   return resultados
@@ -253,11 +223,7 @@ async function finalizarEntrevista(entrevistaId) {
     include: {
       questionario: true,
       usuario: true,
-      respostas: {
-        include: {
-          opcao: true
-        }
-      }
+      respostas: true
     }
   })
 

@@ -10,8 +10,8 @@ async function criarEntrevistadoController(req, res) {
   try {
     const { nome, email, idade, endereco } = req.body
 
-    if (!nome || !email) {
-      return res.status(400).json({ error: 'Nome e email são obrigatórios' })
+    if (!nome) {
+      return res.status(400).json({ error: 'Nome é obrigatório' })
     }
 
     const resultado = await criarEntrevistado(nome, email, idade, endereco)

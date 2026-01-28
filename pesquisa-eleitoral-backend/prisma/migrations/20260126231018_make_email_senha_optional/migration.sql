@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Usuario" ALTER COLUMN "email" DROP NOT NULL,
+ALTER COLUMN "senha" DROP NOT NULL;

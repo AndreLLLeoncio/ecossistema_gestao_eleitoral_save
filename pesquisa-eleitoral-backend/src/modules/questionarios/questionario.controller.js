@@ -19,16 +19,16 @@ async function criar(req, res) {
 
     // Validar cada questão
     for (const q of questoes) {
-      if (!q.enunciado || !q.tipo) {
+      if (!q.enunciado) {
         return res.status(400).json({
-          message: 'Cada questão deve ter enunciado e tipo'
+          message: 'Cada questão deve ter um enunciado'
         })
       }
 
-      // Se for múltipla escolha, deve ter opções
-      if (q.tipo === 'multipla_escolha' && (!q.opcoes || q.opcoes.length < 2)) {
+      // Todas as questões são múltipla escolha, então deve ter opções
+      if (!q.opcoes || q.opcoes.length < 2) {
         return res.status(400).json({
-          message: 'Questão de múltipla escolha deve ter pelo menos 2 opções'
+          message: 'Cada questão deve ter pelo menos 2 opções'
         })
       }
     }

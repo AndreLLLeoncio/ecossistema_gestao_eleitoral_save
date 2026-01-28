@@ -9,26 +9,20 @@ async function criarQuestionario(titulo, questoes = []) {
     throw new Error('Questionário deve ter pelo menos uma questão')
   }
 
-  // Criar questionário com suas questões e opções
+  // Criar questionário com suas questões e opções como JSON
   const questionario = await prisma.questionario.create({
     data: {
       titulo,
       questoes: {
         create: questoes.map(q => ({
           enunciado: q.enunciado,
-          tipo: q.tipo, // 'multipla_escolha', 'aberta', etc
-          opcoes: {
-            create: q.opcoes || [] // Apenas para múltipla escolha
-          }
+          justificativa: q.justificativa || null,
+          opcoes: q.opcoes || []
         }))
       }
     },
     include: {
-      questoes: {
-        include: {
-          opcoes: true
-        }
-      }
+      questoes: true
     }
   })
 
@@ -39,11 +33,7 @@ async function obterQuestionario(id) {
   const questionario = await prisma.questionario.findUnique({
     where: { id },
     include: {
-      questoes: {
-        include: {
-          opcoes: true
-        }
-      }
+      questoes: true
     }
   })
 
@@ -57,11 +47,7 @@ async function obterQuestionario(id) {
 async function listarQuestionarios() {
   return await prisma.questionario.findMany({
     include: {
-      questoes: {
-        include: {
-          opcoes: true
-        }
-      }
+      questoes: true
     }
   })
 }
@@ -74,11 +60,7 @@ async function atualizarQuestionario(id, titulo, ativo) {
       ...(ativo !== undefined && { ativo })
     },
     include: {
-      questoes: {
-        include: {
-          opcoes: true
-        }
-      }
+      questoes: true
     }
   })
 
