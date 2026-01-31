@@ -96,6 +96,8 @@ export async function iniciarEntrevista(payload: {
   questionarioId: number
   usuarioId: number
   pesquisadorId: number
+  latitude?: number
+  longitude?: number
 }) {
   return request<{ id: number }>('/entrevistas', {
     method: 'POST',

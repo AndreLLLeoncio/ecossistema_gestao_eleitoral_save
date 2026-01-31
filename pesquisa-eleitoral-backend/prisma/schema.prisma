@@ -52,6 +52,8 @@ model Entrevista {
   dataInicio      DateTime  @default(now())
   dataFim         DateTime?
   finalizada      Boolean   @default(false)
+  latitude        Float?
+  longitude       Float?
 
   questionario Questionario @relation(fields: [questionarioId], references: [id], onDelete: Cascade)
   usuario      Usuario      @relation("EntrevistasRespondidas", fields: [usuarioId], references: [id], onDelete: Cascade)

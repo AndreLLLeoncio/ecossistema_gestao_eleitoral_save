@@ -15,6 +15,7 @@ import {
   listarQuestionarios,
 } from '../src/services/api'
 import { getSession } from '../src/stores/session'
+import { getCurrentLocation } from '../src/utils/geolocation'
 
 type Questionario = {
   id: number
@@ -72,10 +73,15 @@ export default function QuestionarioScreen() {
       setSaving(true)
       setError(null)
 
+      // Capturar localização
+      const location = await getCurrentLocation()
+
       const entrevista = await iniciarEntrevista({
         questionarioId: selecionadoId,
         usuarioId,
         pesquisadorId: session.user.id,
+        latitude: location?.latitude,
+        longitude: location?.longitude,
       })
 
       router.push({ pathname: '/responder/[id]', params: { id: String(entrevista.id) } })

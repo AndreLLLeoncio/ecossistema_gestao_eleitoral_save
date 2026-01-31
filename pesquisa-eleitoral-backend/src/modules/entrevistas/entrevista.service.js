@@ -1,6 +1,6 @@
 const prisma = require('../../shared/prisma')
 
-async function iniciarEntrevista(questionarioId, usuarioId, pesquisadorId) {
+async function iniciarEntrevista(questionarioId, usuarioId, pesquisadorId, latitude, longitude) {
   // Validar questionário existe
   const questionario = await prisma.questionario.findUnique({
     where: { id: questionarioId },
@@ -33,13 +33,15 @@ async function iniciarEntrevista(questionarioId, usuarioId, pesquisadorId) {
     throw new Error('Pesquisador não encontrado')
   }
 
-  // Criar entrevista
+  // Criar entrevista com geolocalização
   const entrevista = await prisma.entrevista.create({
     data: {
       questionarioId,
       usuarioId,
       pesquisadorId,
-      dataInicio: new Date()
+      dataInicio: new Date(),
+      latitude: latitude ? parseFloat(latitude) : null,
+      longitude: longitude ? parseFloat(longitude) : null
     },
     include: {
       questionario: {

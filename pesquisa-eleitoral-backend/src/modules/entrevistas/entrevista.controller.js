@@ -2,7 +2,7 @@ const entrevistaService = require('./entrevista.service')
 
 async function iniciar(req, res) {
   try {
-    const { questionarioId, usuarioId, pesquisadorId } = req.body
+    const { questionarioId, usuarioId, pesquisadorId, latitude, longitude } = req.body
 
     if (!questionarioId || !usuarioId || !pesquisadorId) {
       return res.status(400).json({
@@ -10,7 +10,13 @@ async function iniciar(req, res) {
       })
     }
 
-    const resultado = await entrevistaService.iniciarEntrevista(questionarioId, usuarioId, pesquisadorId)
+    const resultado = await entrevistaService.iniciarEntrevista(
+      questionarioId,
+      usuarioId,
+      pesquisadorId,
+      latitude,
+      longitude
+    )
     return res.status(201).json(resultado)
 
   } catch (error) {
