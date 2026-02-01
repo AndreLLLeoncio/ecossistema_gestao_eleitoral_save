@@ -125,8 +125,14 @@ export default function CidadaoScreen() {
 
   return (
     <ThemedView style={styles.screen}>
-      <ThemedText type="title">Selecionar Cidadão</ThemedText>
-      <ThemedText style={styles.subtitle}>Escolha como vincular o entrevistado para iniciar a entrevista.</ThemedText>
+      <Pressable style={styles.syncButton} onPress={() => router.push('/sincronizar')}>
+        <ThemedText style={styles.syncButtonText}>Sincronizar</ThemedText>
+      </Pressable>
+      
+      {/* <View style={styles.header}>
+        <ThemedText type="title">Selecionar Cidadão</ThemedText>
+        <ThemedText style={styles.subtitle}>Escolha como vincular o entrevistado para iniciar a entrevista.</ThemedText>
+      </View> */}
 
       {loading && <ActivityIndicator size="large" color="#0a7ea4" />}
       {error ? <ThemedText style={styles.error}>{error}</ThemedText> : null}
@@ -224,6 +230,22 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 20,
     gap: 12,
+  },
+  header: {
+    gap: 4,
+  },
+  syncButton: {
+    backgroundColor: '#007AFF',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    alignSelf: 'flex-start',
+    marginBottom: 12,
+  },
+  syncButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
   },
   subtitle: {
     color: '#6b7280',

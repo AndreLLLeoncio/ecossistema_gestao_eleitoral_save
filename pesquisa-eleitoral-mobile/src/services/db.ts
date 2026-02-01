@@ -1,0 +1,521 @@
+import * as SQLite from 'expo-sqlite'
+
+let db: SQLite.SQLiteDatabase | null = null
+let isDbReady = false
+let initPromise: Promise<boolean | void> | null = null
+
+async function ensureDatabaseInitialized() {
+  if (isDbReady) return
+  if (initPromise) return initPromise
+  
+  initPromise = initializeDatabase()
+  await initPromise
+}
+
+function getDb() {
+  if (!db) {
+    db = SQLite.openDatabaseSync('pesquisa_eleitoral.db')
+  }
+  return db
+}
+
+export { getDb }
+
+export function isDatabaseReady() {
+  return isDbReady
+}
+
+export function setDatabaseReady() {
+  isDbReady = true
+  console.log('🎉 Banco de dados marcado como PRONTO para usar!')
+}
+
+export async function resetarBancoDados() {
+  try {
+    console.log('🗑️ RESETANDO DADOS DE ENTREVISTAS E RESPOSTAS...')
+    const database = getDb()
+    
+    // Deletar apenas entrevistas e respostas, mantendo questionários e questões
+    await database.execAsync(`
+      DELETE FROM respostas;
+      DELETE FROM entrevistas;
+    `)
+    
+    console.log('✅ Entrevistas e respostas deletadas! Questionários e questões mantidas.')
+    return true
+  } catch (error) {
+    console.error('❌ Erro ao resetar banco:', error)
+    throw error
+  }
+}
+
+export async function initializeDatabase() {
+  if (isDbReady) {
+    console.log('✅ Banco já foi inicializado')
+    return
+  }
+
+  try {
+    console.log('\n========================================')
+    console.log('🚀 CRIANDO TABELAS DO BANCO DE DADOS')
+    console.log('========================================\n')
+    
+    const database = getDb()
+
+    // Criar todas as tabelas
+    const createTableCommands = [
+      `CREATE TABLE IF NOT EXISTS usuarios (
+        id INTEGER PRIMARY KEY,
+        nome TEXT NOT NULL,
+        email TEXT UNIQUE,
+        idade INTEGER,
+        endereco TEXT,
+        perfilId INTEGER,
+        createdAt TEXT DEFAULT CURRENT_TIMESTAMP,
+        syncStatus TEXT DEFAULT 'pending'
+      )`,
+      `CREATE TABLE IF NOT EXISTS questionarios (
+        id INTEGER PRIMARY KEY,
+        titulo TEXT NOT NULL,
+        ativo INTEGER DEFAULT 1,
+        criadoEm TEXT,
+        syncStatus TEXT DEFAULT 'synced'
+      )`,
+      `CREATE TABLE IF NOT EXISTS questoes (
+        id INTEGER PRIMARY KEY,
+        questionarioId INTEGER NOT NULL,
+        enunciado TEXT NOT NULL,
+        justificativa TEXT,
+        opcoes TEXT
+      )`,
+      `CREATE TABLE IF NOT EXISTS entrevistas (
+        id INTEGER PRIMARY KEY,
+        serverIdEntrevista INTEGER,
+        questionarioId INTEGER NOT NULL,
+        usuarioId INTEGER NOT NULL,
+        pesquisadorId INTEGER NOT NULL,
+        dataInicio TEXT DEFAULT CURRENT_TIMESTAMP,
+        dataFim TEXT,
+        finalizada INTEGER DEFAULT 0,
+        latitude REAL,
+        longitude REAL,
+        syncStatus TEXT DEFAULT 'pending'
+      )`,
+      `CREATE TABLE IF NOT EXISTS respostas (
+        id INTEGER PRIMARY KEY,
+        questaoId INTEGER NOT NULL,
+        entrevistaId INTEGER NOT NULL,
+        opcaoTexto TEXT,
+        justificativa TEXT,
+        createdAt TEXT DEFAULT CURRENT_TIMESTAMP,
+        syncStatus TEXT DEFAULT 'pending'
+      )`,
+      `CREATE TABLE IF NOT EXISTS meta (
+        key TEXT PRIMARY KEY,
+        value TEXT,
+        lastSync TEXT
+      )`,
+    ]
+
+    for (const sql of createTableCommands) {
+      await database.execAsync(sql)
+    }
+
+    console.log('✅ Todas as tabelas criadas com sucesso!')
+
+    // Verificar tabelas criadas
+    const tables: any[] = await database.getAllAsync(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+    )
+    console.log('📊 Tabelas criadas:', tables.map(t => t.name).join(', '))
+    console.log('========================================\n')
+    
+    isDbReady = true
+    console.log('🎉 BANCO DE DADOS PRONTO PARA USO!\n')
+    return true
+  } catch (error) {
+    console.error('❌ ERRO ao inicializar banco:', error)
+    isDbReady = false
+    throw error
+  }
+}
+
+// ============= INTERFACES =============
+
+export interface Usuario {
+  id: number
+  nome: string
+  email?: string
+  idade?: number
+  endereco?: string
+  perfilId: number
+}
+
+export interface Questao {
+  id: number
+  questionarioId: number
+  enunciado: string
+  justificativa?: string
+  opcoes: Array<{ texto: string }>
+}
+
+export interface Questionario {
+  id: number
+  titulo: string
+  ativo: boolean
+  criadoEm?: string
+  questoes?: Questao[]
+}
+
+export interface Entrevista {
+  id: number
+  questionarioId: number
+  usuarioId: number
+  pesquisadorId: number
+  dataInicio: string
+  dataFim?: string
+  finalizada: boolean
+  latitude?: number
+  longitude?: number
+  syncStatus?: 'pending' | 'synced'
+  questionario?: Questionario
+  respostas?: Resposta[]
+}
+
+export interface Resposta {
+  id: number
+  questaoId: number
+  entrevistaId: number
+  opcaoTexto?: string | null
+  justificativa?: string | null
+  createdAt: string
+  syncStatus?: 'pending' | 'synced'
+}
+
+// ============= USUÁRIOS =============
+
+export async function saveUsuarioLocal(usuario: any) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    await database.runAsync(
+      `INSERT OR REPLACE INTO usuarios (id, nome, email, idade, endereco, perfilId, syncStatus)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        usuario.id,
+        usuario.nome,
+        usuario.email || null,
+        usuario.idade || null,
+        usuario.endereco || null,
+        usuario.perfilId || 3,
+        'synced',
+      ]
+    )
+  } catch (error) {
+    console.error('Erro ao salvar usuário:', error)
+    throw error
+  }
+}
+
+export async function criarUsuarioLocal(usuario: any) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    const result = await database.runAsync(
+      `INSERT INTO usuarios (nome, email, idade, endereco, perfilId, syncStatus)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [usuario.nome, usuario.email || null, usuario.idade || null, usuario.endereco || null, 3, 'pending']
+    )
+    return result.lastInsertRowId
+  } catch (error) {
+    console.error('Erro ao criar usuário:', error)
+    throw error
+  }
+}
+
+export async function listarUsuariosLocal(): Promise<Usuario[]> {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    const usuarios: any[] = await database.getAllAsync(`SELECT * FROM usuarios WHERE perfilId = 3`)
+    return usuarios as Usuario[]
+  } catch (error) {
+    console.error('❌ Erro ao listar usuários locais:', error)
+    return []
+  }
+}
+
+// ============= QUESTIONÁRIOS =============
+
+export async function salvarQuestionariosLocal(questionarios: Questionario[]) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    for (const q of questionarios) {
+      await database.runAsync(
+        `INSERT OR REPLACE INTO questionarios (id, titulo, ativo, criadoEm, syncStatus)
+         VALUES (?, ?, ?, ?, ?)`,
+        [q.id, q.titulo, q.ativo ? 1 : 0, q.criadoEm || null, 'synced']
+      )
+
+      // Salvar questões
+      if (q.questoes) {
+        for (const quest of q.questoes) {
+          await database.runAsync(
+            `INSERT OR REPLACE INTO questoes (id, questionarioId, enunciado, justificativa, opcoes)
+             VALUES (?, ?, ?, ?, ?)`,
+            [quest.id, q.id, quest.enunciado, quest.justificativa || null, JSON.stringify(quest.opcoes || [])]
+          )
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Erro ao salvar questionários:', error)
+    throw error
+  }
+}
+
+export async function listarQuestionariosLocal(): Promise<Questionario[]> {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    const questionarios: any[] = await database.getAllAsync(
+      `SELECT q.id, q.titulo, q.ativo, q.criadoEm FROM questionarios q WHERE q.ativo = 1 ORDER BY q.id DESC`
+    )
+    return questionarios as Questionario[]
+  } catch (error) {
+    console.error('Erro ao listar questionários:', error)
+    return []
+  }
+}
+
+export async function obterQuestionarioLocal(id: number): Promise<Questionario | null> {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    const rows: any[] = await database.getAllAsync(
+      `SELECT * FROM questionarios WHERE id = ?`,
+      [id]
+    )
+    const questionario = rows.length > 0 ? rows[0] : null
+
+    if (!questionario) return null
+
+    const questoes: any[] = await database.getAllAsync(
+      `SELECT * FROM questoes WHERE questionarioId = ?`,
+      [id]
+    )
+
+    return {
+      ...(questionario as Questionario),
+      questoes: questoes.map((q: any) => ({
+        ...q,
+        opcoes: JSON.parse(q.opcoes || '[]'),
+      })),
+    }
+  } catch (error) {
+    console.error('Erro ao obter questionário:', error)
+    return null
+  }
+}
+
+// ============= ENTREVISTAS =============
+
+export async function criarEntrevistaLocal(entrevista: Partial<Entrevista> & { syncStatus?: 'pending' | 'synced' }) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    const result = await database.runAsync(
+      `INSERT INTO entrevistas (questionarioId, usuarioId, pesquisadorId, dataInicio, latitude, longitude, syncStatus)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        entrevista.questionarioId ?? null,
+        entrevista.usuarioId ?? null,
+        entrevista.pesquisadorId ?? null,
+        new Date().toISOString(),
+        entrevista.latitude ?? null,
+        entrevista.longitude ?? null,
+        entrevista.syncStatus ?? 'pending',
+      ]
+    )
+    return result.lastInsertRowId
+  } catch (error) {
+    console.error('Erro ao criar entrevista:', error)
+    throw error
+  }
+}
+
+export async function obterEntrevistaLocal(id: number): Promise<Entrevista | null> {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    const rows: any[] = await database.getAllAsync(
+      `SELECT * FROM entrevistas WHERE id = ?`,
+      [id]
+    )
+    const entrevista = rows.length > 0 ? rows[0] : null
+
+    if (!entrevista) return null
+
+    const questionario = await obterQuestionarioLocal((entrevista as any).questionarioId)
+    const respostas: any[] = await database.getAllAsync(
+      `SELECT * FROM respostas WHERE entrevistaId = ?`,
+      [id]
+    )
+
+    return {
+      ...(entrevista as Entrevista),
+      questionario: questionario || undefined,
+      respostas: respostas as Resposta[],
+    }
+  } catch (error) {
+    console.error('Erro ao obter entrevista:', error)
+    return null
+  }
+}
+
+export async function finalizarEntrevistaLocal(id: number) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    await database.runAsync(
+      `UPDATE entrevistas SET finalizada = 1, dataFim = ?, syncStatus = 'pending' WHERE id = ?`,
+      [new Date().toISOString(), id]
+    )
+  } catch (error) {
+    console.error('Erro ao finalizar entrevista:', error)
+    throw error
+  }
+}
+
+// ============= RESPOSTAS =============
+
+export async function salvarRespostaLocal(resposta: Partial<Resposta>) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    const result = await database.runAsync(
+      `INSERT INTO respostas (questaoId, entrevistaId, opcaoTexto, justificativa, syncStatus)
+       VALUES (?, ?, ?, ?, ?)`,
+      [resposta.questaoId ?? null, resposta.entrevistaId ?? null, resposta.opcaoTexto ?? null, resposta.justificativa ?? null, 'pending']
+    )
+    return result.lastInsertRowId
+  } catch (error) {
+    console.error('Erro ao salvar resposta:', error)
+    throw error
+  }
+}
+
+// ============= SINCRONIZAÇÃO =============
+
+export async function atualizarServerIdEntrevista(localId: number, serverId: number) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    console.log(`  📍 Mapeando entrevista local ${localId} → servidor ${serverId}`)
+    await database.runAsync(
+      `UPDATE entrevistas SET serverIdEntrevista = ? WHERE id = ?`,
+      [serverId, localId]
+    )
+  } catch (error) {
+    console.error(`Erro ao atualizar serverIdEntrevista:`, error)
+    throw error
+  }
+}
+
+export async function obterServerIdEntrevista(localId: number) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    const result: any = await database.getFirstAsync(
+      `SELECT serverIdEntrevista FROM entrevistas WHERE id = ?`,
+      [localId]
+    )
+    return result?.serverIdEntrevista || localId
+  } catch (error) {
+    console.error(`Erro ao obter serverIdEntrevista:`, error)
+    return localId
+  }
+}
+
+export async function obterEntrevistasLocal(ids: number[]) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    
+    if (ids.length === 0) return []
+    
+    // Criar placeholders para a query
+    const placeholders = ids.map(() => '?').join(',')
+    const entrevistas: any[] = await database.getAllAsync(
+      `SELECT * FROM entrevistas WHERE id IN (${placeholders})`,
+      ids
+    )
+    
+    return entrevistas as Entrevista[]
+  } catch (error) {
+    console.error('Erro ao obter entrevistas locais:', error)
+    return []
+  }
+}
+
+export async function obterDadosPendentes() {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    const usuarios: any[] = await database.getAllAsync(`SELECT * FROM usuarios WHERE syncStatus = 'pending'`)
+    const entrevistas: any[] = await database.getAllAsync(`SELECT * FROM entrevistas WHERE syncStatus = 'pending'`)
+    
+    // Respostas: buscar TODAS as respostas que estão com syncStatus='pending' 
+    // OU que pertencem a entrevistas offline (syncStatus='pending')
+    const respostas: any[] = await database.getAllAsync(`
+      SELECT DISTINCT r.* FROM respostas r
+      JOIN entrevistas e ON r.entrevistaId = e.id
+      WHERE r.syncStatus = 'pending' OR e.syncStatus = 'pending'
+    `)
+
+    console.log('\n📊 DADOS PENDENTES:')
+    console.log(`   Usuários pending: ${usuarios.length}`)
+    console.log(`   Entrevistas pending: ${entrevistas.length}`)
+    console.log(`   Respostas pending: ${respostas.length}`)
+    if (respostas.length > 0) {
+      console.log('   Respostas detalhes:')
+      for (const r of respostas) {
+        console.log(`     - ID ${r.id}: questão ${r.questaoId}, entrevista ${r.entrevistaId}, syncStatus: ${r.syncStatus}`)
+      }
+    }
+
+    return {
+      usuarios: usuarios as Usuario[],
+      entrevistas: entrevistas as Entrevista[],
+      respostas: respostas as Resposta[],
+    }
+  } catch (error) {
+    console.error('❌ Erro ao obter dados pendentes:', error)
+    return { usuarios: [], entrevistas: [], respostas: [] }
+  }
+}
+
+export async function marcarComoSincronizado(tipo: string, id: number) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    await database.runAsync(`UPDATE ${tipo} SET syncStatus = 'synced' WHERE id = ?`, [id])
+  } catch (error) {
+    console.error(`Erro ao marcar ${tipo} como sincronizado:`, error)
+  }
+}
+
+export async function marcarTodasRespostasComoSincronizadas(entrevistaId: number) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    await database.runAsync(
+      `UPDATE respostas SET syncStatus = 'synced' WHERE entrevistaId = ?`,
+      [entrevistaId]
+    )
+    console.log(`✅ Todas as respostas da entrevista ${entrevistaId} marcadas como sincronizadas`)
+  } catch (error) {
+    console.error('Erro ao marcar respostas como sincronizadas:', error)
+  }
+}
