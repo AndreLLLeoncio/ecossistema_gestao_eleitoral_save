@@ -17,6 +17,7 @@ model Usuario {
   nome      String
   email     String?    @unique
   senha     String?
+  telefone  String?
   idade     Int?
   endereco  String?
   perfilId  Int

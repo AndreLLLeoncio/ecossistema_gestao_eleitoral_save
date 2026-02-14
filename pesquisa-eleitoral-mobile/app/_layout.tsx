@@ -1,7 +1,7 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import 'react-native-reanimated'
 
 import { useColorScheme } from '../src/hooks/useColorScheme'
@@ -13,6 +13,8 @@ export default function RootLayout() {
   const colorScheme = useColorScheme()
   const isOnline = useIsOnline()
   const [dbReady, setDbReady] = useState(false)
+  const autoSyncIniciado = useRef(false)
+  const autoSyncEmAndamento = useRef(false)
 
   useEffect(() => {
     console.log('\n✨ ========================================')
@@ -30,11 +32,6 @@ export default function RootLayout() {
         console.log('🎉 BANCO DE DADOS PRONTO PARA USO!\n')
         setDbReady(true)
         
-        // Se online, tentar sincronizar
-        if (isOnline) {
-          console.log('📡 Aplicativo online, tentando sincronizar...')
-          sincronizar().catch(console.error)
-        }
       })
       .catch((err) => {
         console.error('\n❌ ======================================')
@@ -45,6 +42,41 @@ export default function RootLayout() {
       })
   }, [])
 
+  useEffect(() => {
+    if (!dbReady) {
+      return
+    }
+
+    if (!isOnline) {
+      autoSyncIniciado.current = false
+      return
+    }
+
+    if (autoSyncEmAndamento.current || autoSyncIniciado.current) {
+      return
+    }
+
+    autoSyncIniciado.current = true
+    autoSyncEmAndamento.current = true
+
+    dbService.obterDadosPendentes()
+      .then(({ usuarios, entrevistas, respostas }) => {
+        const totalPendentes = usuarios.length + entrevistas.length + respostas.length
+        if (totalPendentes === 0) {
+          return
+        }
+
+        console.log('📡 Online com pendencias, iniciando sincronizacao automatica...')
+        return sincronizar()
+      })
+      .catch((error) => {
+        console.error('❌ Erro na sincronizacao automatica:', error)
+      })
+      .finally(() => {
+        autoSyncEmAndamento.current = false
+      })
+  }, [dbReady, isOnline])
+
   if (!dbReady) {
     return null // Aguarda banco estar pronto
   }
@@ -54,10 +86,15 @@ export default function RootLayout() {
       <Stack>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
-        <Stack.Screen name="cidadao" options={{ title: 'Selecionar cidadão' }} />
-        <Stack.Screen name="questionario" options={{ title: 'Selecionar questionário' }} />
-        <Stack.Screen name="sincronizar" options={{ title: 'Sincronizar dados' }} />
-        <Stack.Screen name="responder/[id]" options={{ title: 'Responder entrevista' }} />
+        <Stack.Screen name="home" options={{ headerShown: false }} />
+        <Stack.Screen name="mapa" options={{ headerShown: false }} />
+        <Stack.Screen name="historico" options={{ headerShown: false }} />
+        <Stack.Screen name="perfil" options={{ headerShown: false }} />
+        <Stack.Screen name="cidadao" options={{ headerShown: false }} />
+        <Stack.Screen name="questionario" options={{ headerShown: false }} />
+        <Stack.Screen name="sincronizar" options={{ headerShown: false }} />
+        <Stack.Screen name="responder/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="concluido" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style="auto" />
     </ThemeProvider>

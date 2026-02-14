@@ -16,13 +16,21 @@ export async function requestLocationPermission(): Promise<boolean> {
 
 /**
  * Obtém a localização atual do dispositivo
- * @returns GeolocationCoordinates com localização padrão
+ * @returns GeolocationCoordinates com localização atual
  */
 export async function getCurrentLocation(): Promise<GeolocationCoordinates> {
-  console.log('📍 Usando localização padrão: São Paulo, SP (-23.5505, -46.6333)')
+  const hasPermission = await requestLocationPermission()
+  if (!hasPermission) {
+    throw new Error('Permissão de localização negada')
+  }
+
+  const position = await Location.getCurrentPositionAsync({
+    accuracy: Location.Accuracy.High,
+  })
+
   return {
-    latitude: -23.5505,
-    longitude: -46.6333,
+    latitude: position.coords.latitude,
+    longitude: position.coords.longitude,
   }
 }
 

@@ -6,7 +6,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native'
-import { router, useLocalSearchParams } from 'expo-router'
+import { router, Stack, useLocalSearchParams } from 'expo-router'
 
 import { ThemedText } from '../src/components/ThemedText'
 import { ThemedView } from '../src/components/ThemedView'
@@ -16,6 +16,7 @@ import {
 } from '../src/services/api'
 import { getSession } from '../src/stores/session'
 import { getCurrentLocation } from '../src/utils/geolocation'
+import { Navbar } from '@/src/components/Navbar'
 
 type Questionario = {
   id: number
@@ -30,7 +31,7 @@ export default function QuestionarioScreen() {
   const usuarioId = params.usuarioId ? parseInt(params.usuarioId, 10) : null
 
   const [questionarios, setQuestionarios] = useState<Questionario[]>([])
-  const [selecionadoId, setSelecionadoId] = useState<number | null>(null)
+  const [selecionadoId] = useState<number>(3) // Fixado no questionário ID 3
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -48,8 +49,6 @@ export default function QuestionarioScreen() {
         const qs = await listarQuestionarios()
         if (!mounted) return
         setQuestionarios(qs)
-        const ativo = qs.find((q) => q.ativo !== false)
-        setSelecionadoId(ativo ? ativo.id : qs[0]?.id || null)
       } catch (err: any) {
         if (!mounted) return
         setError(err.message)
@@ -64,7 +63,7 @@ export default function QuestionarioScreen() {
   }, [session, usuarioId])
 
   const handleIniciar = async () => {
-    if (!session || !usuarioId || !selecionadoId) {
+    if (!session || !usuarioId) {
       setError('Dados incompletos')
       return
     }
@@ -95,7 +94,9 @@ export default function QuestionarioScreen() {
   if (!session || !usuarioId) return null
 
   return (
-    <ThemedView style={styles.screen}>
+    <ThemedView style={styles.main}>
+      <Navbar />
+      <Stack.Screen options={{ headerShown: false }} />
       <ThemedText type="title">Selecionar Questionário</ThemedText>
       <ThemedText style={styles.subtitle}>
         Escolha o questionário que deseja responder.
@@ -119,9 +120,8 @@ export default function QuestionarioScreen() {
             renderItem={({ item }) => {
               const active = selecionadoId === item.id
               return (
-                <Pressable
-                  style={[styles.questionarioItem, active && styles.active]}
-                  onPress={() => setSelecionadoId(item.id)}>
+                <View
+                  style={[styles.questionarioItem, active && styles.active]}>
                   <View style={styles.questionarioContent}>
                     <ThemedText
                       type="defaultSemiBold"
@@ -135,15 +135,15 @@ export default function QuestionarioScreen() {
                   <View
                     style={[styles.checkbox, active && styles.checkboxActive]}
                   />
-                </Pressable>
+                </View>
               )
             }}
           />
 
           <Pressable
-            style={[styles.button, !selecionadoId && styles.buttonDisabled]}
+            style={styles.button}
             onPress={handleIniciar}
-            disabled={saving || !selecionadoId}>
+            disabled={saving}>
             {saving ? (
               <ActivityIndicator color="#fff" />
             ) : (
@@ -157,9 +157,8 @@ export default function QuestionarioScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
+  main: {
     flex: 1,
-    padding: 20,
     gap: 12,
   },
   subtitle: {

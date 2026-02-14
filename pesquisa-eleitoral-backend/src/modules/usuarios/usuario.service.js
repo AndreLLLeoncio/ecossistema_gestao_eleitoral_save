@@ -1,7 +1,7 @@
 const prisma = require('../../shared/prisma')
 const bcrypt = require('bcryptjs')
 
-async function criarEntrevistado(nome, email, idade = null, endereco = null) {
+async function criarEntrevistado(nome, email, telefone = null, idade = null, endereco = null) {
   // Verificar se email já existe (só se email foi fornecido)
   if (email) {
     const usuarioExistente = await prisma.usuario.findUnique({
@@ -37,6 +37,7 @@ async function criarEntrevistado(nome, email, idade = null, endereco = null) {
       nome,
       email: email || null,
       senha: senhaHash,
+      telefone: telefone || null,
       idade,
       endereco,
       perfilId: perfilEntrevistado.id
@@ -49,6 +50,7 @@ async function criarEntrevistado(nome, email, idade = null, endereco = null) {
       id: usuario.id,
       nome: usuario.nome,
       email: usuario.email,
+      telefone: usuario.telefone,
       idade: usuario.idade,
       endereco: usuario.endereco,
       perfil: usuario.perfil.nome
@@ -73,6 +75,7 @@ async function obterEntrevistados() {
       id: true,
       nome: true,
       email: true,
+      telefone: true,
       idade: true,
       endereco: true,
       perfil: true
@@ -104,13 +107,14 @@ async function obterEntrevistadoPorId(id) {
     id: usuario.id,
     nome: usuario.nome,
     email: usuario.email,
+    telefone: usuario.telefone,
     idade: usuario.idade,
     endereco: usuario.endereco,
     perfil: usuario.perfil.nome
   }
 }
 
-async function atualizarEntrevistado(id, nome, idade, endereco) {
+async function atualizarEntrevistado(id, nome, telefone, idade, endereco) {
   const usuario = await prisma.usuario.findUnique({
     where: { id }
   })
@@ -131,6 +135,7 @@ async function atualizarEntrevistado(id, nome, idade, endereco) {
     where: { id },
     data: {
       nome: nome || usuario.nome,
+      telefone: telefone !== undefined ? telefone : usuario.telefone,
       idade: idade !== undefined ? idade : usuario.idade,
       endereco: endereco || usuario.endereco
     },
@@ -141,6 +146,7 @@ async function atualizarEntrevistado(id, nome, idade, endereco) {
     id: usuarioAtualizado.id,
     nome: usuarioAtualizado.nome,
     email: usuarioAtualizado.email,
+    telefone: usuarioAtualizado.telefone,
     idade: usuarioAtualizado.idade,
     endereco: usuarioAtualizado.endereco,
     perfil: usuarioAtualizado.perfil.nome

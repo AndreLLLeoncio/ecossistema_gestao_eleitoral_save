@@ -1,0 +1,178 @@
+import { StyleSheet } from 'react-native'
+
+export const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    padding: 20,
+    gap: 12,
+  },
+  header: {
+    gap: 4,
+  },
+  syncButton: {
+    backgroundColor: '#007AFF',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    alignSelf: 'flex-start',
+    marginBottom: 12,
+  },
+  syncButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  subtitle: {
+    color: '#6b7280',
+  },
+  card: {
+    gap: 14,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  section: {
+    gap: 10,
+  },
+  sectionTitle: {
+    fontWeight: '600',
+  },
+  options: {
+    flexDirection: 'row',
+    alignContent: 'center',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  option: {
+    width: '49%',
+    paddingHorizontal: 12,
+    paddingVertical: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#CAD5E2',
+    gap: 4,
+    backgroundColor: '#f9fafb',
+  },
+  optionContent: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  optionTextWrap: {
+    flex: 1,
+  },
+  optionRadio: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: '#94a3b8',
+    backgroundColor: 'transparent',
+    marginTop: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  optionRadioActive: {
+    borderColor: '#166BCA',
+    backgroundColor: '#fff',
+  },
+  optionRadioDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'transparent',
+  },
+  optionRadioDotActive: {
+    backgroundColor: '#166BCA',
+    borderRadius: 4,
+  },
+  optionActive: {
+    borderColor: '#166BCA',
+    backgroundColor: '#E9F2FF',
+  },
+  optionLabel: {
+    color: '#0f172a',
+    fontWeight: '600',
+    fontSize: 15,
+  },
+  optionLabelActive: {
+    color: '#1D3FAF',
+    fontWeight: '700',
+    fontSize: 15,
+  },
+  optionLabel2: {
+    color: '#64748b',
+    fontWeight: '500',
+    fontSize: 12,
+  },
+  optionLabel2Active: {
+    color: '#166BCA',
+    fontWeight: '600',
+    fontSize: 12,
+  },
+  cardMini: {
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    backgroundColor: '#fff',
+    width: 220,
+    gap: 4,
+  },
+  muted: {
+    color: '#6b7280',
+    fontSize: 13,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 46,
+    fontSize: 16,
+    backgroundColor: '#fff',
+  },
+  button: {
+    height: 60,
+    borderRadius: 12,
+    backgroundColor: '#166BCA',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: 16,
+  },
+  error: {
+    color: '#dc2626',
+  },
+  sectionAnonimo: {
+    width: '100%',
+    padding: 16,
+    backgroundColor: '#F2F4F6',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 50,
+    gap: 5,
+    borderWidth: 2,
+    borderColor: '#D0D5DB',
+  },
+  anonimoText1: {
+    color: '#495565',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  anonimoText2: {
+    color: '#697282',
+    fontSize: 14,
+  },
+})

@@ -76,6 +76,7 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
           body: JSON.stringify({
             nome: usuario.nome,
             email: usuario.email,
+            telefone: usuario.telefone,
             idade: usuario.idade,
             endereco: usuario.endereco,
           }),

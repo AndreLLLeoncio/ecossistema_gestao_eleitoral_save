@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 
@@ -12,6 +12,7 @@ export default function SincronizarScreen() {
   const [loading, setLoading] = useState(false)
   const [pendentes, setPendentes] = useState<any>(null)
   const isOnline = useIsOnline()
+  const autoSyncIniciado = useRef(false)
 
   const carregarPendentes = async () => {
     const dados = await obterDadosPendentes()
@@ -19,18 +20,18 @@ export default function SincronizarScreen() {
   }
 
   const handleSincronizar = async () => {
-    console.log('\\n\\n🔴 HANDLESINC INICIADO')
+    console.log('\\n\\nHANDLESINC INICIADO')
     try {
       setLoading(true)
-      console.log('🔴 Chamando sincronizar()')
+      console.log('Chamando sincronizar()')
       const resultado = await sincronizar()
-      console.log('🔴 sincronizar() retornou:', resultado)
+      console.log('sincronizar() retornou:', resultado)
       Alert.alert('Sucesso', 'Dados sincronizados!')
-      console.log('🔴 Recarregando pendentes')
+      console.log('Recarregando pendentes')
       await carregarPendentes()
-      console.log('🔴 HANDLESINC CONCLUÍDO')
+      console.log('HANDLESINC CONCLUÍDO')
     } catch (err: any) {
-      console.log('🔴 ERRO em HANDLESINC:', err.message)
+      console.log('ERRO em HANDLESINC:', err.message)
       Alert.alert('Erro', err.message || 'Falha ao sincronizar')
     } finally {
       setLoading(false)
@@ -65,6 +66,25 @@ export default function SincronizarScreen() {
     carregarPendentes()
   }, [])
 
+  useEffect(() => {
+    if (!isOnline) {
+      autoSyncIniciado.current = false
+      return
+    }
+
+    const totalPendentesLocal =
+      (pendentes?.usuarios?.length || 0) +
+      (pendentes?.entrevistas?.length || 0) +
+      (pendentes?.respostas?.length || 0)
+
+    if (loading || autoSyncIniciado.current || totalPendentesLocal === 0) {
+      return
+    }
+
+    autoSyncIniciado.current = true
+    handleSincronizar()
+  }, [isOnline, pendentes, loading])
+
   const totalPendentes =
     (pendentes?.usuarios?.length || 0) +
     (pendentes?.entrevistas?.length || 0) +
@@ -77,7 +97,7 @@ export default function SincronizarScreen() {
           <ThemedText style={styles.title}>Sincronização</ThemedText>
           <View style={[styles.badge, isOnline ? styles.online : styles.offline]}>
             <ThemedText style={styles.badgeText}>
-              {isOnline ? '🟢 Online' : '🔴 Offline'}
+              {isOnline ? 'Online' : 'Offline'}
             </ThemedText>
           </View>
         </View>
@@ -86,7 +106,7 @@ export default function SincronizarScreen() {
           <ThemedText style={styles.subtitle}>Dados pendentes de sincronização:</ThemedText>
 
           <View style={styles.statsRow}>
-            <ThemedText style={styles.stat}>👤 Usuários: {pendentes?.usuarios?.length || 0}</ThemedText>
+            <ThemedText style={styles.stat}>Usuários: {pendentes?.usuarios?.length || 0}</ThemedText>
           </View>
 
           <View style={styles.statsRow}>
@@ -96,7 +116,7 @@ export default function SincronizarScreen() {
           </View>
 
           <View style={styles.statsRow}>
-            <ThemedText style={styles.stat}>💬 Respostas: {pendentes?.respostas?.length || 0}</ThemedText>
+            <ThemedText style={styles.stat}>Respostas: {pendentes?.respostas?.length || 0}</ThemedText>
           </View>
 
           <View style={styles.divider} />

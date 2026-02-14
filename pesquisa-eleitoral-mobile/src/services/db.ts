@@ -68,6 +68,7 @@ export async function initializeDatabase() {
         id INTEGER PRIMARY KEY,
         nome TEXT NOT NULL,
         email TEXT UNIQUE,
+        telefone TEXT,
         idade INTEGER,
         endereco TEXT,
         perfilId INTEGER,
@@ -121,6 +122,12 @@ export async function initializeDatabase() {
       await database.execAsync(sql)
     }
 
+    try {
+      await database.execAsync(`ALTER TABLE usuarios ADD COLUMN telefone TEXT`)
+    } catch (error) {
+      // Column likely already exists.
+    }
+
     console.log('✅ Todas as tabelas criadas com sucesso!')
 
     // Verificar tabelas criadas
@@ -146,6 +153,7 @@ export interface Usuario {
   id: number
   nome: string
   email?: string
+  telefone?: string
   idade?: number
   endereco?: string
   perfilId: number
@@ -199,12 +207,13 @@ export async function saveUsuarioLocal(usuario: any) {
     await ensureDatabaseInitialized()
     const database = getDb()
     await database.runAsync(
-      `INSERT OR REPLACE INTO usuarios (id, nome, email, idade, endereco, perfilId, syncStatus)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT OR REPLACE INTO usuarios (id, nome, email, telefone, idade, endereco, perfilId, syncStatus)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         usuario.id,
         usuario.nome,
         usuario.email || null,
+        usuario.telefone || null,
         usuario.idade || null,
         usuario.endereco || null,
         usuario.perfilId || 3,
@@ -222,9 +231,17 @@ export async function criarUsuarioLocal(usuario: any) {
     await ensureDatabaseInitialized()
     const database = getDb()
     const result = await database.runAsync(
-      `INSERT INTO usuarios (nome, email, idade, endereco, perfilId, syncStatus)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [usuario.nome, usuario.email || null, usuario.idade || null, usuario.endereco || null, 3, 'pending']
+      `INSERT INTO usuarios (nome, email, telefone, idade, endereco, perfilId, syncStatus)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        usuario.nome,
+        usuario.email || null,
+        usuario.telefone || null,
+        usuario.idade || null,
+        usuario.endereco || null,
+        3,
+        'pending',
+      ]
     )
     return result.lastInsertRowId
   } catch (error) {

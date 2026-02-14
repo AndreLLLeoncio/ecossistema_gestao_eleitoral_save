@@ -100,6 +100,7 @@ export async function listarEntrevistados() {
 export async function criarEntrevistado(payload: {
   nome: string
   email: string
+  telefone?: string | null
   idade?: number | null
   endereco?: string | null
 }) {
@@ -110,7 +111,7 @@ export async function criarEntrevistado(payload: {
     try {
       console.log('🌐 Tentando criar no servidor...')
       const response = await request<{
-        usuario: { id: number; nome: string; email: string; idade?: number; endereco?: string; perfil: string }
+        usuario: { id: number; nome: string; email: string; telefone?: string; idade?: number; endereco?: string; perfil: string }
         senhaTemporaria: string
       }>('/usuarios/entrevistados', {
         method: 'POST',
@@ -133,6 +134,7 @@ export async function criarEntrevistado(payload: {
       id: userId as number,
       nome: payload.nome,
       email: payload.email || '',
+      telefone: payload.telefone || undefined,
       idade: payload.idade || undefined,
       endereco: payload.endereco || undefined,
       perfil: 'entrevistado',

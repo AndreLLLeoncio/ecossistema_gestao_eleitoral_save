@@ -8,8 +8,12 @@ import {
   TextInput,
   View,
   Alert,
+  Text,
 } from 'react-native'
-import { router, useLocalSearchParams } from 'expo-router'
+import { router, Stack, useLocalSearchParams } from 'expo-router'
+import { Navbar } from '@/src/components/Navbar'
+import Feather from '@expo/vector-icons/Feather';
+import { Progress } from '@/src/components/Progress'
 
 import { ThemedText } from '../../src/components/ThemedText'
 import { ThemedView } from '../../src/components/ThemedView'
@@ -133,13 +137,7 @@ export default function ResponderScreen() {
 
       // Finalize interview
       await finalizarEntrevista(entrevistaId)
-
-      Alert.alert('Sucesso', 'Entrevista finalizada com sucesso!', [
-        {
-          text: 'OK',
-          onPress: () => router.replace('/cidadao'),
-        },
-      ])
+      router.replace('/concluido')
     } catch (err: any) {
       setError(err.message || 'Erro ao finalizar entrevista')
     } finally {
@@ -170,27 +168,38 @@ export default function ResponderScreen() {
   const questaoAtual = questoes[currentQuestionIndex]
   const respostaAtual = respostas[questaoAtual.id] || {}
   const totalRespondidas = Object.keys(respostas).length
+  const progresso = Math.round(((currentQuestionIndex + 1) / questoes.length) * 100)
 
   return (
     <ThemedView style={styles.screen}>
+      <Stack.Screen options={{ headerShown: false }} />
+
+      <Navbar />
+      <Progress currentStep={2} />
       <View style={styles.header}>
         <ThemedText type="title">{entrevista.questionario.titulo}</ThemedText>
-        <ThemedText style={styles.progress}>
-          Pergunta {currentQuestionIndex + 1} de {questoes.length} ({totalRespondidas} respondidas)
-        </ThemedText>
+        <View style={styles.progressRow}>
+          <ThemedText style={styles.progressText}>
+            Questão {currentQuestionIndex + 1} de {questoes.length}
+          </ThemedText>
+          <ThemedText style={styles.progressPercent}>{progresso}% concluído</ThemedText>
+        </View>
+        <View style={styles.progressBar}>
+          <View style={[styles.progressFill, { width: `${progresso}%` }]} />
+        </View>
       </View>
 
       {error && <ThemedText style={styles.error}>{error}</ThemedText>}
 
-      <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
+      <View style={styles.content}>
         <View style={styles.questionCard}>
           <ThemedText type="defaultSemiBold" style={styles.questionText}>
             {questaoAtual.enunciado}
           </ThemedText>
 
-          {questaoAtual.justificativa && (
+          {/* {questaoAtual.justificativa && (
             <ThemedText style={styles.justificativa}>{questaoAtual.justificativa}</ThemedText>
-          )}
+          )} */}
 
           <View style={styles.opcoesContainer}>
             {questaoAtual.opcoes.map((opcao, index) => {
@@ -215,9 +224,9 @@ export default function ResponderScreen() {
 
           {respostaAtual.opcaoTexto && (
             <View style={styles.justificacaoContainer}>
-              <ThemedText style={styles.justificacaoLabel}>Justificativa (opcional)</ThemedText>
+              <Text style={styles.justificacaoLabel}>Justifique (opcional)</Text>
               <TextInput
-                placeholder="Explique sua resposta..."
+                placeholder="Digite sua observação aqui..."
                 value={respostaAtual.justificativa || ''}
                 onChangeText={(text) =>
                   handleResponder(questaoAtual.id, respostaAtual.opcaoTexto, text)
@@ -228,33 +237,34 @@ export default function ResponderScreen() {
               />
             </View>
           )}
-        </View>
-      </ScrollView>
 
-      <View style={styles.footer}>
-        <Pressable
-          style={[styles.buttonSecondary, currentQuestionIndex === 0 && styles.buttonDisabled]}
-          onPress={handleAnterior}
-          disabled={currentQuestionIndex === 0}>
-          <ThemedText style={styles.buttonSecondaryText}>← Anterior</ThemedText>
-        </Pressable>
+          <View style={styles.footer}>
+            {/* <Pressable
+              style={[styles.buttonSecondary, currentQuestionIndex === 0 && styles.buttonDisabled]}
+              onPress={handleAnterior}
+              disabled={currentQuestionIndex === 0}>
+              <ThemedText style={styles.buttonSecondaryText}>← Anterior</ThemedText>
+            </Pressable> */}
 
-        {currentQuestionIndex === questoes.length - 1 ? (
-          <Pressable
-            style={[styles.buttonPrimary, saving && styles.buttonDisabled]}
-            onPress={handleFinalizar}
-            disabled={saving}>
-            {saving ? (
-              <ActivityIndicator color="#fff" />
+            {currentQuestionIndex === questoes.length - 1 ? (
+              <Pressable
+                style={[styles.buttonPrimary, saving && styles.buttonDisabled]}
+                onPress={handleFinalizar}
+                disabled={saving}>
+                {saving ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <ThemedText style={styles.buttonText}>Finalizar</ThemedText>
+                )}
+              </Pressable>
             ) : (
-              <ThemedText style={styles.buttonText}>Finalizar</ThemedText>
+              <Pressable style={styles.buttonPrimary} onPress={handleProxima}>
+                <ThemedText style={styles.buttonText}>Próxima</ThemedText>
+                <Feather name="arrow-right" size={20} color="#fff" />
+              </Pressable>
             )}
-          </Pressable>
-        ) : (
-          <Pressable style={styles.buttonPrimary} onPress={handleProxima}>
-            <ThemedText style={styles.buttonText}>Próxima →</ThemedText>
-          </Pressable>
-        )}
+          </View>
+        </View>
       </View>
     </ThemedView>
   )
@@ -263,32 +273,53 @@ export default function ResponderScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    padding: 20,
     gap: 12,
   },
   header: {
     gap: 4,
+    paddingHorizontal: 20,
   },
-  progress: {
-    color: '#6b7280',
-    fontSize: 13,
+  progressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 10,
+  },
+  progressText: {
+    color: '#314157',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  progressPercent: {
+    color: '#61738D',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  progressBar: {
+    height: 10,
+    borderRadius: 999,
+    backgroundColor: '#e5e7eb',
+    overflow: 'hidden',
+    marginTop: 6,
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: '#166BCA',
+    borderRadius: 999,
   },
   content: {
     flex: 1,
+    paddingHorizontal: 12,
+    backgroundColor: '#F8F9FB',
   },
   contentContainer: {
     paddingVertical: 12,
   },
   questionCard: {
-    backgroundColor: '#fff',
+    backgroundColor: '#F8F9FB',
     borderRadius: 12,
     padding: 16,
     gap: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
   },
   questionText: {
     fontSize: 16,
@@ -303,9 +334,12 @@ const styles = StyleSheet.create({
   justificacaoContainer: {
     marginTop: 14,
     gap: 8,
-    padding: 12,
-    backgroundColor: '#f3f4f6',
-    borderRadius: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 20,
+    backgroundColor: '#fff',
+    borderWidth: 2,
+    borderColor: '#E1E8F0',
+    borderRadius: 12,
   },
   justificacaoLabel: {
     fontSize: 14,
@@ -316,7 +350,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#d1d5db',
     borderRadius: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 14,
     backgroundColor: '#fff',
@@ -335,11 +369,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#d1d5db',
-    backgroundColor: '#f9fafb',
+    backgroundColor: '#fff',
   },
   opcaoSelecionada: {
-    borderColor: '#0a7ea4',
-    backgroundColor: '#e0f2fe',
+    borderColor: '#166BCA',
+    backgroundColor: '#fff',
   },
   radio: {
     width: 20,
@@ -349,15 +383,15 @@ const styles = StyleSheet.create({
     borderColor: '#d1d5db',
   },
   radioSelecionado: {
-    borderColor: '#0a7ea4',
-    backgroundColor: '#0a7ea4',
+    borderColor: '#166BCA',
+    backgroundColor: '#166BCA',
   },
   opcaoText: {
     flex: 1,
   },
   opcaoTextoSelecionado: {
-    color: '#0a7ea4',
-    fontWeight: '600',
+    color: '#166BCA',
+    fontWeight: '500',
   },
   textarea: {
     borderWidth: 1,
@@ -372,22 +406,29 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
-    gap: 12,
+    padding: 20,
+    backgroundColor: '#fff',
+    borderWidth: 2,
+    borderColor: '#E1E8F0',
+    borderRadius: 12,
   },
   button: {
     height: 50,
     borderRadius: 12,
     backgroundColor: '#0a7ea4',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
   buttonPrimary: {
     flex: 1,
-    height: 50,
-    borderRadius: 12,
-    backgroundColor: '#0a7ea4',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    height: 50,
+    borderRadius: 12,
+    backgroundColor: '#166BCA',
+    gap: 8,
   },
   buttonSecondary: {
     flex: 1,
