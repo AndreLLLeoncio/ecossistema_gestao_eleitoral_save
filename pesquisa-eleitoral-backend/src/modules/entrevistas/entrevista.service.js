@@ -98,6 +98,19 @@ async function listarEntrevistas(filtros = {}) {
     where.finalizada = filtros.finalizada
   }
 
+  // Filtro por data
+  if (filtros.dataInicio || filtros.dataFim) {
+    where.dataInicio = {}
+    if (filtros.dataInicio) {
+      where.dataInicio.gte = filtros.dataInicio
+    }
+    if (filtros.dataFim) {
+      where.dataInicio.lte = filtros.dataFim
+    }
+  }
+
+  console.log('🔍 Filtros aplicados:', JSON.stringify(where, null, 2))
+
   const entrevistas = await prisma.entrevista.findMany({
     where,
     include: {
@@ -110,6 +123,15 @@ async function listarEntrevistas(filtros = {}) {
       dataInicio: 'desc'
     }
   })
+
+  console.log(`📊 Total de entrevistas encontradas: ${entrevistas.length}`)
+  if (filtros.dataInicio || filtros.dataFim) {
+    console.log('📅 Datas das entrevistas:', entrevistas.map(e => ({
+      id: e.id,
+      dataInicio: e.dataInicio,
+      pesquisadorId: e.pesquisadorId,
+    })))
+  }
 
   return entrevistas
 }

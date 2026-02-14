@@ -217,6 +217,40 @@ export async function obterEntrevista(id: number) {
   return await dbService.obterEntrevistaLocal(id)
 }
 
+export async function listarEntrevistas(filtros?: {
+  pesquisadorId?: number
+  usuarioId?: number
+  questionarioId?: number
+  finalizada?: boolean
+  dataInicio?: string
+  dataFim?: string
+}) {
+  const online = getIsOnline()
+  console.log(`📱 Listar entrevistas - Online: ${online}`)
+
+  if (online) {
+    try {
+      console.log('🌐 Tentando buscar do servidor...')
+      const params = new URLSearchParams()
+      if (filtros?.pesquisadorId) params.append('pesquisadorId', String(filtros.pesquisadorId))
+      if (filtros?.usuarioId) params.append('usuarioId', String(filtros.usuarioId))
+      if (filtros?.questionarioId) params.append('questionarioId', String(filtros.questionarioId))
+      if (filtros?.finalizada !== undefined) params.append('finalizada', String(filtros.finalizada))
+      if (filtros?.dataInicio) params.append('dataInicio', filtros.dataInicio)
+      if (filtros?.dataFim) params.append('dataFim', filtros.dataFim)
+      
+      const queryString = params.toString() ? `?${params.toString()}` : ''
+      return await request<any[]>(`/entrevistas${queryString}`, { method: 'GET' })
+    } catch (error) {
+      console.log('⚠️ Erro ao buscar do servidor, usando local')
+      return []
+    }
+  }
+
+  console.log('💾 Modo offline - retornando vazio')
+  return []
+}
+
 export async function responderQuestao(
   entrevistaId: number,
   questaoId: number,

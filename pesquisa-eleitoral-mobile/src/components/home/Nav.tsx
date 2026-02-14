@@ -1,17 +1,19 @@
 import { StyleSheet, View, Text } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import { useIsOnline } from '../../services/sync'
+import { getSession } from '../../stores/session'
 
 
 export function Nav({}) {
   const isOnline = useIsOnline()
+  const session = getSession()
 
   return (
     <View style={styles.nav}>
       <View style={styles.perfil}>
         <View style={styles.perfilFoto}></View>
         <View style={styles.perfilTexto}>
-          <Text style={styles.perfilNome}>Ola, Fulano</Text>
+          <Text style={styles.perfilNome}>Olá, {session?.user?.nome || 'Usuário'}</Text>
           <Text style={styles.perfilBemVindo}>Bem-vindo de volta!</Text>
         </View>
       </View>

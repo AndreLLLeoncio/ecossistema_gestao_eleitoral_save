@@ -38,13 +38,15 @@ async function obter(req, res) {
 
 async function listar(req, res) {
   try {
-    const { questionarioId, usuarioId, pesquisadorId, finalizada } = req.query
+    const { questionarioId, usuarioId, pesquisadorId, finalizada, dataInicio, dataFim } = req.query
 
     const filtros = {}
     if (questionarioId) filtros.questionarioId = parseInt(questionarioId)
     if (usuarioId) filtros.usuarioId = parseInt(usuarioId)
     if (pesquisadorId) filtros.pesquisadorId = parseInt(pesquisadorId)
     if (finalizada !== undefined) filtros.finalizada = finalizada === 'true'
+    if (dataInicio) filtros.dataInicio = new Date(dataInicio)
+    if (dataFim) filtros.dataFim = new Date(dataFim)
 
     const resultado = await entrevistaService.listarEntrevistas(filtros)
     return res.json(resultado)
