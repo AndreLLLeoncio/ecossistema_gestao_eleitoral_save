@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Entrevista" ALTER COLUMN "dataInicio" DROP DEFAULT,
+ALTER COLUMN "dataInicio" SET DATA TYPE TEXT,
+ALTER COLUMN "dataFim" SET DATA TYPE TEXT;

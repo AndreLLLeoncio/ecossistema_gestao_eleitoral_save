@@ -50,8 +50,8 @@ model Entrevista {
   questionarioId  Int
   usuarioId       Int
   pesquisadorId   Int
-  dataInicio      DateTime  @default(now())
-  dataFim         DateTime?
+  dataInicio      String
+  dataFim         String?
   finalizada      Boolean   @default(false)
   latitude        Float?
   longitude       Float?

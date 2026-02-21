@@ -1,6 +1,6 @@
 const prisma = require('../../shared/prisma')
 
-async function iniciarEntrevista(questionarioId, usuarioId, pesquisadorId, latitude, longitude) {
+async function iniciarEntrevista(questionarioId, usuarioId, pesquisadorId, latitude, longitude, dataInicio) {
   // Validar questionário existe
   const questionario = await prisma.questionario.findUnique({
     where: { id: questionarioId },
@@ -39,7 +39,7 @@ async function iniciarEntrevista(questionarioId, usuarioId, pesquisadorId, latit
       questionarioId,
       usuarioId,
       pesquisadorId,
-      dataInicio: new Date(),
+      dataInicio: dataInicio || new Date().toISOString(),
       latitude: latitude ? parseFloat(latitude) : null,
       longitude: longitude ? parseFloat(longitude) : null
     },
@@ -114,13 +114,17 @@ async function listarEntrevistas(filtros = {}) {
   const entrevistas = await prisma.entrevista.findMany({
     where,
     include: {
-      questionario: true,
+      questionario: {
+        include: {
+          questoes: true
+        }
+      },
       usuario: true,
       pesquisador: true,
       respostas: true
     },
     orderBy: {
-      dataInicio: 'desc'
+      id: 'desc'
     }
   })
 
@@ -225,7 +229,7 @@ async function responderMultiplas(entrevistaId, respostas) {
   return resultados
 }
 
-async function finalizarEntrevista(entrevistaId) {
+async function finalizarEntrevista(entrevistaId, dataFim) {
   const entrevista = await prisma.entrevista.findUnique({
     where: { id: entrevistaId }
   })
@@ -242,7 +246,7 @@ async function finalizarEntrevista(entrevistaId) {
     where: { id: entrevistaId },
     data: {
       finalizada: true,
-      dataFim: new Date()
+      dataFim: dataFim || new Date().toISOString()
     },
     include: {
       questionario: true,

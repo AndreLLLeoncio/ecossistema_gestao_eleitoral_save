@@ -1,7 +1,51 @@
-import { View, StyleSheet, Text, Pressable } from "react-native"
-import Feather from '@expo/vector-icons/Feather';
+import { useEffect, useState } from 'react'
+import { View, StyleSheet, Text, ActivityIndicator } from "react-native"
+import Feather from '@expo/vector-icons/Feather'
+import { getSession } from '@/src/stores/session'
+import { listarEntrevistas } from '@/src/services/api'
 
 export function Cards() {
+  const [total, setTotal] = useState(0)
+  const [finalizados, setFinalizados] = useState(0)
+  const [pendentes, setPendentes] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const session = getSession()
+
+  useEffect(() => {
+    if (!session) return
+
+    const carregarEstatisticas = async () => {
+      try {
+        setLoading(true)
+        
+        const todasEntrevistas = await listarEntrevistas({
+          pesquisadorId: session.user.id,
+        })
+
+        const finalizadas = todasEntrevistas.filter(e => e.finalizada)
+        const pendentesLista = todasEntrevistas.filter(e => !e.finalizada)
+
+        setTotal(todasEntrevistas.length)
+        setFinalizados(finalizadas.length)
+        setPendentes(pendentesLista.length)
+      } catch (error) {
+        console.error('Erro ao carregar estatísticas:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    carregarEstatisticas()
+  }, [session])
+
+  if (loading) {
+    return (
+      <View style={styles.full}>
+        <ActivityIndicator size="large" color="#166BCA" />
+      </View>
+    )
+  }
+
   return (
     <View style={styles.full}>
       <View style={styles.main}>
@@ -10,7 +54,7 @@ export function Cards() {
           <View style={styles.cardContent}>
             <View>
               <Text style={styles.cardText}>Total</Text>
-              <Text style={styles.cardNumber}>5</Text>
+              <Text style={styles.cardNumber}>{total}</Text>
             </View>
             <View>
               <Feather name="calendar" size={30} color="#166BCA" />
@@ -23,7 +67,7 @@ export function Cards() {
           <View style={styles.cardContent}>
             <View>
               <Text style={styles.cardText}>Total</Text>
-              <Text style={styles.cardNumber}>5</Text>
+              <Text style={styles.cardNumber}>{finalizados}</Text>
             </View>
             <View>
               <Feather name="check-circle" size={30} color="#00A63E" />
@@ -36,7 +80,7 @@ export function Cards() {
           <View style={styles.cardContent}>
             <View>
               <Text style={styles.cardText}>Total</Text>
-              <Text style={styles.cardNumber}>5</Text>
+              <Text style={styles.cardNumber}>{pendentes}</Text>
             </View>
             <View>
               <Feather name="clock" size={30} color="#F54900" />

@@ -8,7 +8,7 @@ export async function checkIsOnline(): Promise<boolean> {
   try {
     const state = await NetInfo.fetch()
     isOnline = state.isConnected ?? false
-    console.log(`📡 Status de conexão: ${isOnline ? '🟢 Online' : '🔴 Offline'}`, {
+    console.log(`📡 Status de conexão: ${isOnline ? 'Online' : 'Offline'}`, {
       isConnected: state.isConnected,
       isInternetReachable: state.isInternetReachable,
       type: state.type,
@@ -16,7 +16,7 @@ export async function checkIsOnline(): Promise<boolean> {
     })
     return isOnline
   } catch (error) {
-    console.error('❌ Erro ao verificar conexão:', error)
+    console.error('Erro ao verificar conexão:', error)
     return isOnline
   }
 }
@@ -41,7 +41,7 @@ export function useIsOnline() {
       const connected = state.isConnected ?? false
       isOnline = connected
       setOnline(connected)
-      console.log(`📡 Conexão mudou: ${connected ? '🟢 Online' : '🔴 Offline'}`, state)
+      console.log(`📡 Conexão mudou: ${connected ? 'Online' : 'Offline'}`, state)
     })
 
     return unsubscribe
@@ -53,22 +53,22 @@ export function useIsOnline() {
 export async function sincronizarDados(requestFn: (path: string, options?: RequestInit) => Promise<any>) {
   console.log('\n')
   console.log('▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓')
-  console.log('🔄 sincronizarDados() INICIADA')
+  console.log('sincronizarDados() INICIADA')
   console.log('▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓')
   
   try {
     console.log('📦 Buscando dados pendentes do SQLite...')
     const { usuarios, entrevistas, respostas } = await db.obterDadosPendentes()
-    console.log(`📊 Dados pendentes encontrados:`)
-    console.log(`   👤 Usuários: ${usuarios.length}`)
-    console.log(`   📋 Entrevistas: ${entrevistas.length}`)
-    console.log(`   💬 Respostas: ${respostas.length}`)
+    console.log(`Dados pendentes encontrados:`)
+    console.log(`   Usuários: ${usuarios.length}`)
+    console.log(`   Entrevistas: ${entrevistas.length}`)
+    console.log(`   Respostas: ${respostas.length}`)
 
     let sincronizados = 0
     let erros = 0
 
     // Sincronizar usuários criados offline
-    console.log('\n👤 Sincronizando usuários...')
+    console.log('\nSincronizando usuários...')
     for (const usuario of usuarios) {
       try {
         await requestFn('/usuarios/entrevistados', {
@@ -82,16 +82,16 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
           }),
         })
         await db.marcarComoSincronizado('usuarios', usuario.id)
-        console.log(`  ✅ Usuário ${usuario.id} sincronizado`)
+        console.log(`  Usuário ${usuario.id} sincronizado`)
         sincronizados++
       } catch (error) {
-        console.error(`  ❌ Erro ao sincronizar usuário ${usuario.id}:`, error)
+        console.error(`  Erro ao sincronizar usuário ${usuario.id}:`, error)
         erros++
       }
     }
 
     // Sincronizar entrevistas finalizadas offline
-    console.log('\n📋 Sincronizando entrevistas...')
+    console.log('\nSincronizando entrevistas...')
     for (const entrevista of entrevistas) {
       try {
         // Se a entrevista foi criada offline, tentar criar no servidor
@@ -107,7 +107,7 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
             }),
           })
           // TODO: Atualizar ID local com o ID do servidor
-          console.log(`  ✅ Entrevista criada no servidor com ID ${result.id}`)
+          console.log(`  Entrevista criada no servidor com ID ${result.id}`)
         }
 
         if (entrevista.finalizada) {
@@ -115,9 +115,9 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
             await requestFn(`/entrevistas/${entrevista.id}/finalizar`, {
               method: 'POST',
             })
-            console.log(`  ✅ Entrevista ${entrevista.id} finalizada no servidor`)
+            console.log(`  Entrevista ${entrevista.id} finalizada no servidor`)
           } catch (error: any) {
-            console.log(`  🔍 Erro ao finalizar:`, {
+            console.log(`  Erro ao finalizar:`, {
               message: error.message,
               tipo: typeof error.message,
               includesTest: error.message?.includes('já foi finalizada'),
@@ -126,7 +126,7 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
             
             // Se já foi finalizada, considerar como sucesso
             if (error.message?.includes('já foi finalizada') || error.message?.includes('Entrevista já foi finalizada')) {
-              console.log(`  ⚠️ Entrevista ${entrevista.id} já estava finalizada no servidor`)
+              console.log(`  Entrevista ${entrevista.id} já estava finalizada no servidor`)
             } else {
               throw error // Re-lança outros erros
             }
@@ -136,21 +136,21 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
         await db.marcarComoSincronizado('entrevistas', entrevista.id)
         sincronizados++
       } catch (error) {
-        console.error(`  ❌ Erro ao sincronizar entrevista ${entrevista.id}:`, error)
+        console.error(`  Erro ao sincronizar entrevista ${entrevista.id}:`, error)
         erros++
       }
     }
 
     // Sincronizar respostas
     console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
-    console.log('💬 SINCRONIZANDO RESPOSTAS')
+    console.log('SINCRONIZANDO RESPOSTAS')
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
     for (const resposta of respostas) {
-      console.log(`\n  📤 Sincronizando resposta ${resposta.id}`)
+      console.log(`\n  Sincronizando resposta ${resposta.id}`)
       console.log(`     Entrevista: ${resposta.entrevistaId}`)
       console.log(`     Questão: ${resposta.questaoId}`)
       try {
-        console.log(`  🌐 Enviando POST /entrevistas/${resposta.entrevistaId}/responder`)
+        console.log(`  Enviando POST /entrevistas/${resposta.entrevistaId}/responder`)
         await requestFn(`/entrevistas/${resposta.entrevistaId}/responder`, {
           method: 'POST',
           body: JSON.stringify({
@@ -159,12 +159,12 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
             justificativa: resposta.justificativa,
           }),
         })
-        console.log(`  ✅ Requisição bem-sucedida!`)
+        console.log(`  Requisição bem-sucedida!`)
         await db.marcarComoSincronizado('respostas', resposta.id)
-        console.log(`  ✅ Resposta ${resposta.id} sincronizada`)
+        console.log(`  Resposta ${resposta.id} sincronizada`)
         sincronizados++
       } catch (error: any) {
-        console.log(`  🔍 Erro capturado:`, {
+        console.log(`  Erro capturado:`, {
           message: error.message,
           tipo: typeof error.message,
           includesTest: error.message?.includes('já foi finalizada'),
@@ -173,21 +173,21 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
         
         // Se entrevista já foi finalizada, marcar resposta como sincronizada também
         if (error.message?.includes('já foi finalizada') || error.message?.includes('Entrevista já foi finalizada')) {
-          console.log(`  ⚠️ Resposta ${resposta.id} - entrevista já finalizada, marcando como sincronizada`)
+          console.log(`  Resposta ${resposta.id} - entrevista já finalizada, marcando como sincronizada`)
           await db.marcarComoSincronizado('respostas', resposta.id)
           sincronizados++
         } else {
-          console.error(`  ❌ Erro ao sincronizar resposta ${resposta.id}:`, error)
+          console.error(`  Erro ao sincronizar resposta ${resposta.id}:`, error)
           erros++
         }
       }
     }
 
     console.log('\n==========================================')
-    console.log(`✅ Sincronização concluída: ${sincronizados} OK, ${erros} erros`)
+    console.log(`Sincronização concluída: ${sincronizados} OK, ${erros} erros`)
     console.log('==========================================\n')
   } catch (error) {
-    console.error('\n❌ ERRO GERAL na sincronização:', error)
+    console.error('\nERRO GERAL na sincronização:', error)
     throw error
   }
 }

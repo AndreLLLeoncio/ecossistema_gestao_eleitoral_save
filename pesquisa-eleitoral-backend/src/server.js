@@ -18,6 +18,33 @@ app.use('/questionarios', questionarioRoutes)
 app.use('/respostas', respostaRoutes)
 app.use('/entrevistas', entrevistaRoutes)
 
-app.listen(3000, () => {
+const server = app.listen(3000, () => {
   console.log('API Pesquisa Eleitoral rodando 🚀')
+  console.log('Servidor escutando na porta 3000...')
+})
+
+server.on('error', (error) => {
+  if (error.code === 'EADDRINUSE') {
+    console.error('❌ ERRO: Porta 3000 já está em uso!')
+    console.error('   Execute: netstat -ano | findstr :3000')
+    console.error('   Para matar: Stop-Process -Id <PID> -Force')
+  } else {
+    console.error('❌ Erro no servidor:', error)
+  }
+  process.exit(1)
+})
+
+// Capturar erros não tratados
+process.on('uncaughtException', (error) => {
+  console.error('❌ Erro não capturado:', error)
+})
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('❌ Promise rejeitada não tratada:', reason)
+})
+
+// Manter processo vivo
+process.on('SIGTERM', () => {
+  console.log('Encerrando servidor...')
+  server.close()
 })

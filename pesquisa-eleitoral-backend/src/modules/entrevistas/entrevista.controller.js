@@ -2,7 +2,7 @@ const entrevistaService = require('./entrevista.service')
 
 async function iniciar(req, res) {
   try {
-    const { questionarioId, usuarioId, pesquisadorId, latitude, longitude } = req.body
+    const { questionarioId, usuarioId, pesquisadorId, latitude, longitude, dataInicio } = req.body
 
     if (!questionarioId || !usuarioId || !pesquisadorId) {
       return res.status(400).json({
@@ -15,7 +15,8 @@ async function iniciar(req, res) {
       usuarioId,
       pesquisadorId,
       latitude,
-      longitude
+      longitude,
+      dataInicio
     )
     return res.status(201).json(resultado)
 
@@ -45,8 +46,8 @@ async function listar(req, res) {
     if (usuarioId) filtros.usuarioId = parseInt(usuarioId)
     if (pesquisadorId) filtros.pesquisadorId = parseInt(pesquisadorId)
     if (finalizada !== undefined) filtros.finalizada = finalizada === 'true'
-    if (dataInicio) filtros.dataInicio = new Date(dataInicio)
-    if (dataFim) filtros.dataFim = new Date(dataFim)
+    if (dataInicio) filtros.dataInicio = dataInicio
+    if (dataFim) filtros.dataFim = dataFim
 
     const resultado = await entrevistaService.listarEntrevistas(filtros)
     return res.json(resultado)
@@ -105,8 +106,9 @@ async function responderBatch(req, res) {
 async function finalizar(req, res) {
   try {
     const { id } = req.params
+    const { dataFim } = req.body
 
-    const resultado = await entrevistaService.finalizarEntrevista(parseInt(id))
+    const resultado = await entrevistaService.finalizarEntrevista(parseInt(id), dataFim)
     return res.json({
       message: 'Entrevista finalizada com sucesso',
       entrevista: resultado

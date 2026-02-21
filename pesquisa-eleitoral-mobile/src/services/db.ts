@@ -1,5 +1,26 @@
 import * as SQLite from 'expo-sqlite'
 
+// Função auxiliar para obter data local no formato ISO com timezone
+function getLocalISOString(): string {
+  const date = new Date()
+  const offset = -date.getTimezoneOffset()
+  const sign = offset >= 0 ? '+' : '-'
+  const pad = (num: number) => String(Math.abs(num)).padStart(2, '0')
+  
+  const year = date.getFullYear()
+  const month = pad(date.getMonth() + 1)
+  const day = pad(date.getDate())
+  const hours = pad(date.getHours())
+  const minutes = pad(date.getMinutes())
+  const seconds = pad(date.getSeconds())
+  const ms = String(date.getMilliseconds()).padStart(3, '0')
+  
+  const offsetHours = pad(Math.floor(Math.abs(offset) / 60))
+  const offsetMinutes = pad(Math.abs(offset) % 60)
+  
+  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}.${ms}${sign}${offsetHours}:${offsetMinutes}`
+}
+
 let db: SQLite.SQLiteDatabase | null = null
 let isDbReady = false
 let initPromise: Promise<boolean | void> | null = null
@@ -27,12 +48,12 @@ export function isDatabaseReady() {
 
 export function setDatabaseReady() {
   isDbReady = true
-  console.log('🎉 Banco de dados marcado como PRONTO para usar!')
+  console.log('Banco de dados marcado como PRONTO para usar!')
 }
 
 export async function resetarBancoDados() {
   try {
-    console.log('🗑️ RESETANDO DADOS DE ENTREVISTAS E RESPOSTAS...')
+    console.log('RESETANDO DADOS DE ENTREVISTAS E RESPOSTAS...')
     const database = getDb()
     
     // Deletar apenas entrevistas e respostas, mantendo questionários e questões
@@ -44,20 +65,20 @@ export async function resetarBancoDados() {
     console.log('✅ Entrevistas e respostas deletadas! Questionários e questões mantidas.')
     return true
   } catch (error) {
-    console.error('❌ Erro ao resetar banco:', error)
+    console.error('Erro ao resetar banco:', error)
     throw error
   }
 }
 
 export async function initializeDatabase() {
   if (isDbReady) {
-    console.log('✅ Banco já foi inicializado')
+    console.log(' Banco já foi inicializado')
     return
   }
 
   try {
     console.log('\n========================================')
-    console.log('🚀 CRIANDO TABELAS DO BANCO DE DADOS')
+    console.log('CRIANDO TABELAS DO BANCO DE DADOS')
     console.log('========================================\n')
     
     const database = getDb()
@@ -134,14 +155,14 @@ export async function initializeDatabase() {
     const tables: any[] = await database.getAllAsync(
       "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
     )
-    console.log('📊 Tabelas criadas:', tables.map(t => t.name).join(', '))
+    console.log('Tabelas criadas:', tables.map(t => t.name).join(', '))
     console.log('========================================\n')
     
     isDbReady = true
-    console.log('🎉 BANCO DE DADOS PRONTO PARA USO!\n')
+    console.log('BANCO DE DADOS PRONTO PARA USO!\n')
     return true
   } catch (error) {
-    console.error('❌ ERRO ao inicializar banco:', error)
+    console.error('ERRO ao inicializar banco:', error)
     isDbReady = false
     throw error
   }
@@ -257,7 +278,7 @@ export async function listarUsuariosLocal(): Promise<Usuario[]> {
     const usuarios: any[] = await database.getAllAsync(`SELECT * FROM usuarios WHERE perfilId = 3`)
     return usuarios as Usuario[]
   } catch (error) {
-    console.error('❌ Erro ao listar usuários locais:', error)
+    console.error('Erro ao listar usuários locais:', error)
     return []
   }
 }
@@ -342,6 +363,10 @@ export async function criarEntrevistaLocal(entrevista: Partial<Entrevista> & { s
   try {
     await ensureDatabaseInitialized()
     const database = getDb()
+    
+    // Usar horário local se não foi passado dataInicio
+    const dataInicio = entrevista.dataInicio ?? getLocalISOString()
+    
     const result = await database.runAsync(
       `INSERT INTO entrevistas (questionarioId, usuarioId, pesquisadorId, dataInicio, latitude, longitude, syncStatus)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -349,7 +374,7 @@ export async function criarEntrevistaLocal(entrevista: Partial<Entrevista> & { s
         entrevista.questionarioId ?? null,
         entrevista.usuarioId ?? null,
         entrevista.pesquisadorId ?? null,
-        new Date().toISOString(),
+        dataInicio,
         entrevista.latitude ?? null,
         entrevista.longitude ?? null,
         entrevista.syncStatus ?? 'pending',
@@ -391,13 +416,17 @@ export async function obterEntrevistaLocal(id: number): Promise<Entrevista | nul
   }
 }
 
-export async function finalizarEntrevistaLocal(id: number) {
+export async function finalizarEntrevistaLocal(id: number, dataFim?: string) {
   try {
     await ensureDatabaseInitialized()
     const database = getDb()
+    
+    // Usar horário local se não foi passado dataFim
+    const finalDataFim = dataFim ?? getLocalISOString()
+    
     await database.runAsync(
       `UPDATE entrevistas SET finalizada = 1, dataFim = ?, syncStatus = 'pending' WHERE id = ?`,
-      [new Date().toISOString(), id]
+      [finalDataFim, id]
     )
   } catch (error) {
     console.error('Erro ao finalizar entrevista:', error)
@@ -429,7 +458,7 @@ export async function atualizarServerIdEntrevista(localId: number, serverId: num
   try {
     await ensureDatabaseInitialized()
     const database = getDb()
-    console.log(`  📍 Mapeando entrevista local ${localId} → servidor ${serverId}`)
+    console.log(`  Mapeando entrevista local ${localId} → servidor ${serverId}`)
     await database.runAsync(
       `UPDATE entrevistas SET serverIdEntrevista = ? WHERE id = ?`,
       [serverId, localId]
@@ -491,7 +520,7 @@ export async function obterDadosPendentes() {
       WHERE r.syncStatus = 'pending' OR e.syncStatus = 'pending'
     `)
 
-    console.log('\n📊 DADOS PENDENTES:')
+    console.log('\nDADOS PENDENTES:')
     console.log(`   Usuários pending: ${usuarios.length}`)
     console.log(`   Entrevistas pending: ${entrevistas.length}`)
     console.log(`   Respostas pending: ${respostas.length}`)
@@ -508,7 +537,7 @@ export async function obterDadosPendentes() {
       respostas: respostas as Resposta[],
     }
   } catch (error) {
-    console.error('❌ Erro ao obter dados pendentes:', error)
+    console.error('Erro ao obter dados pendentes:', error)
     return { usuarios: [], entrevistas: [], respostas: [] }
   }
 }
@@ -531,7 +560,7 @@ export async function marcarTodasRespostasComoSincronizadas(entrevistaId: number
       `UPDATE respostas SET syncStatus = 'synced' WHERE entrevistaId = ?`,
       [entrevistaId]
     )
-    console.log(`✅ Todas as respostas da entrevista ${entrevistaId} marcadas como sincronizadas`)
+    console.log(`Todas as respostas da entrevista ${entrevistaId} marcadas como sincronizadas`)
   } catch (error) {
     console.error('Erro ao marcar respostas como sincronizadas:', error)
   }

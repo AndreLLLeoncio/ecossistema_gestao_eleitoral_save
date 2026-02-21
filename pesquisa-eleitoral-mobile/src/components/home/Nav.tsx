@@ -11,7 +11,7 @@ export function Nav({}) {
   return (
     <View style={styles.nav}>
       <View style={styles.perfil}>
-        <View style={styles.perfilFoto}></View>
+        {/* <View style={styles.perfilFoto}></View> */}
         <View style={styles.perfilTexto}>
           <Text style={styles.perfilNome}>Olá, {session?.user?.nome || 'Usuário'}</Text>
           <Text style={styles.perfilBemVindo}>Bem-vindo de volta!</Text>

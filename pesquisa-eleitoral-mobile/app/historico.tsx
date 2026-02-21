@@ -1,17 +1,20 @@
+import { useState } from 'react'
 import { StyleSheet, View, Text } from 'react-native'
 import { BottomBar } from '@/src/components/home/BottomBar'
 import { Navbar } from '@/src/components/Navbar'
-import { Header } from '@/src/components/historico/Header'
+import { Header, type FiltroHistorico } from '@/src/components/historico/Header'
 import { Cards } from '@/src/components/historico/Cards'
 import { Lista } from '@/src/components/historico/Lista'
 
 export default function Historico() {
+  const [filtro, setFiltro] = useState<FiltroHistorico>('todos')
+
   return (
     <View style={styles.screen}>
       <Navbar />
-      <Header />
+      <Header filtro={filtro} onFiltroChange={setFiltro} />
       <Cards />
-      <Lista />
+      <Lista filtro={filtro} />
       <BottomBar />
     </View>
   )
