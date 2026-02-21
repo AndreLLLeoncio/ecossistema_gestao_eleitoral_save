@@ -31,7 +31,7 @@ export default function QuestionarioScreen() {
   const usuarioId = params.usuarioId ? parseInt(params.usuarioId, 10) : null
 
   const [questionarios, setQuestionarios] = useState<Questionario[]>([])
-  const [selecionadoId] = useState<number>(3) // Fixado no questionário ID 3
+  const [selecionadoId] = useState<number>(3)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -72,7 +72,6 @@ export default function QuestionarioScreen() {
       setSaving(true)
       setError(null)
 
-      // Capturar localização
       const location = await getCurrentLocation()
 
       const entrevista = await iniciarEntrevista({

@@ -1,5 +1,4 @@
-
-import { View, StyleSheet, Text, Pressable, ScrollView, Animated } from "react-native"
+import { View, StyleSheet, Text, Pressable, Animated } from "react-native"
 import Feather from '@expo/vector-icons/Feather';
 import { useState, useRef, useEffect } from "react";
 import { Pessoais } from "./Pessoais";
@@ -88,9 +87,8 @@ export function Main() {
   const [expanded, setExpanded] = useState(0);
 
   return (
-    <ScrollView style={styles.scrollContainer}>
-      <View style={styles.full}>
-        <View style={styles.main}>
+    <View style={styles.full}>
+      <View style={styles.main}>
           <View style={styles.card}>
             <View style={styles.icon}><Feather name="user" size={30} color="#166BCA" /></View>
             <View style={styles.textContainer}>
@@ -155,19 +153,14 @@ export function Main() {
 
         </View>
       </View>
-    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollContainer: {
-    flex: 1,
-    marginBottom: 32,
-  },
   full: {
     width: '100%',
     alignItems: 'center',
-    marginBottom: 32,
+    marginBottom: 16,
   },
   main: {
     width: '90%',

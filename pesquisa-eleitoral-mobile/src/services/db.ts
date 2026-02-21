@@ -1,6 +1,5 @@
 import * as SQLite from 'expo-sqlite'
 
-// Função auxiliar para obter data local no formato ISO com timezone
 function getLocalISOString(): string {
   const date = new Date()
   const offset = -date.getTimezoneOffset()
@@ -56,7 +55,6 @@ export async function resetarBancoDados() {
     console.log('RESETANDO DADOS DE ENTREVISTAS E RESPOSTAS...')
     const database = getDb()
     
-    // Deletar apenas entrevistas e respostas, mantendo questionários e questões
     await database.execAsync(`
       DELETE FROM respostas;
       DELETE FROM entrevistas;
@@ -83,7 +81,6 @@ export async function initializeDatabase() {
     
     const database = getDb()
 
-    // Criar todas as tabelas
     const createTableCommands = [
       `CREATE TABLE IF NOT EXISTS usuarios (
         id INTEGER PRIMARY KEY,
@@ -146,12 +143,10 @@ export async function initializeDatabase() {
     try {
       await database.execAsync(`ALTER TABLE usuarios ADD COLUMN telefone TEXT`)
     } catch (error) {
-      // Column likely already exists.
     }
 
-    console.log('✅ Todas as tabelas criadas com sucesso!')
+    console.log('Todas as tabelas criadas com sucesso!')
 
-    // Verificar tabelas criadas
     const tables: any[] = await database.getAllAsync(
       "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
     )
@@ -168,7 +163,6 @@ export async function initializeDatabase() {
   }
 }
 
-// ============= INTERFACES =============
 
 export interface Usuario {
   id: number
@@ -221,7 +215,6 @@ export interface Resposta {
   syncStatus?: 'pending' | 'synced'
 }
 
-// ============= USUÁRIOS =============
 
 export async function saveUsuarioLocal(usuario: any) {
   try {
@@ -283,7 +276,6 @@ export async function listarUsuariosLocal(): Promise<Usuario[]> {
   }
 }
 
-// ============= QUESTIONÁRIOS =============
 
 export async function salvarQuestionariosLocal(questionarios: Questionario[]) {
   try {
@@ -296,7 +288,6 @@ export async function salvarQuestionariosLocal(questionarios: Questionario[]) {
         [q.id, q.titulo, q.ativo ? 1 : 0, q.criadoEm || null, 'synced']
       )
 
-      // Salvar questões
       if (q.questoes) {
         for (const quest of q.questoes) {
           await database.runAsync(
@@ -357,14 +348,12 @@ export async function obterQuestionarioLocal(id: number): Promise<Questionario |
   }
 }
 
-// ============= ENTREVISTAS =============
 
 export async function criarEntrevistaLocal(entrevista: Partial<Entrevista> & { syncStatus?: 'pending' | 'synced' }) {
   try {
     await ensureDatabaseInitialized()
     const database = getDb()
     
-    // Usar horário local se não foi passado dataInicio
     const dataInicio = entrevista.dataInicio ?? getLocalISOString()
     
     const result = await database.runAsync(
@@ -421,7 +410,6 @@ export async function finalizarEntrevistaLocal(id: number, dataFim?: string) {
     await ensureDatabaseInitialized()
     const database = getDb()
     
-    // Usar horário local se não foi passado dataFim
     const finalDataFim = dataFim ?? getLocalISOString()
     
     await database.runAsync(
@@ -434,7 +422,6 @@ export async function finalizarEntrevistaLocal(id: number, dataFim?: string) {
   }
 }
 
-// ============= RESPOSTAS =============
 
 export async function salvarRespostaLocal(resposta: Partial<Resposta>) {
   try {
@@ -452,7 +439,6 @@ export async function salvarRespostaLocal(resposta: Partial<Resposta>) {
   }
 }
 
-// ============= SINCRONIZAÇÃO =============
 
 export async function atualizarServerIdEntrevista(localId: number, serverId: number) {
   try {
@@ -491,7 +477,6 @@ export async function obterEntrevistasLocal(ids: number[]) {
     
     if (ids.length === 0) return []
     
-    // Criar placeholders para a query
     const placeholders = ids.map(() => '?').join(',')
     const entrevistas: any[] = await database.getAllAsync(
       `SELECT * FROM entrevistas WHERE id IN (${placeholders})`,
@@ -512,8 +497,6 @@ export async function obterDadosPendentes() {
     const usuarios: any[] = await database.getAllAsync(`SELECT * FROM usuarios WHERE syncStatus = 'pending'`)
     const entrevistas: any[] = await database.getAllAsync(`SELECT * FROM entrevistas WHERE syncStatus = 'pending'`)
     
-    // Respostas: buscar TODAS as respostas que estão com syncStatus='pending' 
-    // OU que pertencem a entrevistas offline (syncStatus='pending')
     const respostas: any[] = await database.getAllAsync(`
       SELECT DISTINCT r.* FROM respostas r
       JOIN entrevistas e ON r.entrevistaId = e.id

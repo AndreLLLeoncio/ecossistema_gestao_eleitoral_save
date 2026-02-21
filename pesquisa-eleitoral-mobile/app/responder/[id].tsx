@@ -121,7 +121,6 @@ export default function ResponderScreen() {
       setSaving(true)
       setError(null)
 
-      // Submit all responses
       const questoes = entrevista.questionario.questoes
       for (const questao of questoes) {
         const resposta = respostas[questao.id]
@@ -135,7 +134,6 @@ export default function ResponderScreen() {
         }
       }
 
-      // Finalize interview
       await finalizarEntrevista(entrevistaId)
       router.replace('/concluido')
     } catch (err: any) {

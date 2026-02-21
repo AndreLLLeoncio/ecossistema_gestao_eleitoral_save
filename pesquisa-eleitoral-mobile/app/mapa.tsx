@@ -1,5 +1,5 @@
 import { StyleSheet, View, Text } from 'react-native'
-import { BottomBar } from '@/src/components/home/BottomBar'
+import { BottomBar } from '@/src/components/BottomBar'
 import { Navbar } from '@/src/components/Navbar'
 import { MapaComponent } from '@/src/components/mapa/MapaComponent'
 import { ColetasRecentesComponent } from '@/src/components/mapa/ColetasRecentes'

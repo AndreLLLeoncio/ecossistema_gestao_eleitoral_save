@@ -12,7 +12,7 @@ const items: Array<{
   { key: 'home', label: 'Inicio', icon: 'home', route: '/home' },
   // { key: 'mapa', label: 'Mapa', icon: 'map', route: '/mapa' },
   { key: 'historico', label: 'Historico', icon: 'clock', route: '/historico' },
-  // { key: 'perfil', label: 'Perfil', icon: 'user', route: '/perfil' },
+  { key: 'perfil', label: 'Perfil', icon: 'user', route: '/perfil' },
 ]
 
 export function BottomBar() {

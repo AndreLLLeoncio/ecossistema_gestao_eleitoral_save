@@ -1,6 +1,5 @@
-import { View, StyleSheet, Text, Pressable } from "react-native"
+import { View, StyleSheet, Text } from "react-native"
 import Feather from '@expo/vector-icons/Feather';
-
 
 export function Sair() {
   return (
@@ -18,6 +17,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 20,
   },
   container: {
     flexDirection: 'row',

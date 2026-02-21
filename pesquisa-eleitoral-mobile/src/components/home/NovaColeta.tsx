@@ -2,7 +2,6 @@ import { StyleSheet, Pressable, Text } from 'react-native'
 import AntDesign from '@expo/vector-icons/AntDesign'
 import { router } from 'expo-router'
 
-
 export function NovaColeta() {
   return (
     <Pressable
@@ -15,8 +14,6 @@ export function NovaColeta() {
     </Pressable>
   )
 }
-
-
 
 const styles = StyleSheet.create({
   main: {

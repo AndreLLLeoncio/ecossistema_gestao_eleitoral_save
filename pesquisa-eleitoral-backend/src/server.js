@@ -34,7 +34,6 @@ server.on('error', (error) => {
   process.exit(1)
 })
 
-// Capturar erros não tratados
 process.on('uncaughtException', (error) => {
   console.error('Erro não capturado:', error)
 })
@@ -43,7 +42,6 @@ process.on('unhandledRejection', (reason, promise) => {
   console.error('Promise rejeitada não tratada:', reason)
 })
 
-// Manter processo vivo
 process.on('SIGTERM', () => {
   console.log('Encerrando servidor...')
   server.close()

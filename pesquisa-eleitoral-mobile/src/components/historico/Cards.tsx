@@ -66,7 +66,7 @@ export function Cards() {
         <View style={styles.card}>
           <View style={styles.cardContent}>
             <View>
-              <Text style={styles.cardText}>Total</Text>
+              <Text style={styles.cardText}>Completos</Text>
               <Text style={styles.cardNumber}>{finalizados}</Text>
             </View>
             <View>
@@ -79,7 +79,7 @@ export function Cards() {
         <View style={styles.card}>
           <View style={styles.cardContent}>
             <View>
-              <Text style={styles.cardText}>Total</Text>
+              <Text style={styles.cardText}>Pendentes</Text>
               <Text style={styles.cardNumber}>{pendentes}</Text>
             </View>
             <View>

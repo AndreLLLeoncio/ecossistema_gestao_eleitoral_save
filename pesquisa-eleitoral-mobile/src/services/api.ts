@@ -2,7 +2,6 @@ import { Platform } from 'react-native'
 import * as dbService from './db'
 import { checkIsOnline, getIsOnline, sincronizarDados } from './sync'
 
-// Função auxiliar para obter data local no formato ISO com timezone
 function getLocalISOString(): string {
   const date = new Date()
   const offset = -date.getTimezoneOffset()
@@ -46,6 +45,11 @@ export function setAuthToken(token: string | null) {
   console.log('Token de auth atualizado')
 }
 
+
+
+
+
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -73,7 +77,6 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
     return data as T
   } catch (error: any) {
-    // Se for entrevista finalizada, log com warning em vez de erro
     if (error.message?.includes('já foi finalizada')) {
       console.log(`  Aviso: ${error.message}`)
     } else {
@@ -95,6 +98,11 @@ export async function loginApi(email: string, senha: string): Promise<LoginRespo
   })
 }
 
+
+
+
+
+
 export async function listarEntrevistados() {
   const online = getIsOnline()
   console.log(`Listar entrevistados - Online: ${online}`)
@@ -103,7 +111,6 @@ export async function listarEntrevistados() {
     try {
       console.log('Tentando buscar do servidor...')
       const data = await request<any[]>('/usuarios/entrevistados', { method: 'GET' })
-      // Salvar no local para offline
       for (const usuario of data) {
         await dbService.saveUsuarioLocal(usuario)
       }
@@ -117,6 +124,11 @@ export async function listarEntrevistados() {
   console.log('Usando dados locais')
   return await dbService.listarUsuariosLocal()
 }
+
+
+
+
+
 
 export async function criarEntrevistado(payload: {
   nome: string
@@ -138,7 +150,6 @@ export async function criarEntrevistado(payload: {
         method: 'POST',
         body: JSON.stringify(payload),
       })
-      // Salvar no local também
       await dbService.saveUsuarioLocal(response.usuario)
       console.log(`Entrevistado criado no servidor com ID ${response.usuario.id}`)
       return response
@@ -147,7 +158,6 @@ export async function criarEntrevistado(payload: {
     }
   }
 
-  // Offline ou erro no servidor - salvar localmente
   console.log('Salvando entrevistado localmente')
   const userId = await dbService.criarUsuarioLocal(payload)
   return {
@@ -164,6 +174,11 @@ export async function criarEntrevistado(payload: {
   }
 }
 
+
+
+
+
+
 export async function listarQuestionarios() {
   const online = getIsOnline()
   console.log(`Listar questionários - Online: ${online}`)
@@ -172,7 +187,6 @@ export async function listarQuestionarios() {
     try {
       console.log('Tentando buscar do servidor...')
       const qsOnline = await request<any[]>('/questionarios', { method: 'GET' })
-      // Salvar no local para offline
       await dbService.salvarQuestionariosLocal(qsOnline)
       console.log(`${qsOnline.length} questionários buscados do servidor`)
       return qsOnline
@@ -185,6 +199,11 @@ export async function listarQuestionarios() {
   return await dbService.listarQuestionariosLocal()
 }
 
+
+
+
+
+
 export async function iniciarEntrevista(payload: {
   questionarioId: number
   usuarioId: number
@@ -195,7 +214,6 @@ export async function iniciarEntrevista(payload: {
   const online = getIsOnline()
   console.log(`Iniciar entrevista (Q${payload.questionarioId}, U${payload.usuarioId}) - Online: ${online}`)
 
-  // Usar horário local do dispositivo com timezone
   const dataInicio = getLocalISOString()
 
   if (online) {
@@ -208,7 +226,6 @@ export async function iniciarEntrevista(payload: {
           dataInicio,
         }),
       })
-      // Salvar no local também COM syncStatus='synced' pois já está no servidor
       await dbService.criarEntrevistaLocal({
         ...payload,
         id: response.id,
@@ -222,7 +239,6 @@ export async function iniciarEntrevista(payload: {
     }
   }
 
-  // Offline ou erro - salvar localmente
   console.log('Salvando entrevista localmente')
   const entrevistaId = await dbService.criarEntrevistaLocal({
     ...payload,
@@ -230,6 +246,11 @@ export async function iniciarEntrevista(payload: {
   })
   return { id: entrevistaId as number }
 }
+
+
+
+
+
 
 export async function obterEntrevista(id: number) {
   const online = getIsOnline()
@@ -248,6 +269,11 @@ export async function obterEntrevista(id: number) {
   return await dbService.obterEntrevistaLocal(id)
 }
 
+
+
+
+
+
 export async function listarEntrevistas(filtros?: {
   pesquisadorId?: number
   usuarioId?: number
@@ -257,11 +283,11 @@ export async function listarEntrevistas(filtros?: {
   dataFim?: string
 }) {
   const online = getIsOnline()
-  console.log(`📱 Listar entrevistas - Online: ${online}`)
+  console.log(`Listar entrevistas - Online: ${online}`)
 
   if (online) {
     try {
-      console.log('🌐 Tentando buscar do servidor...')
+      console.log('Tentando buscar do servidor...')
       const params = new URLSearchParams()
       if (filtros?.pesquisadorId) params.append('pesquisadorId', String(filtros.pesquisadorId))
       if (filtros?.usuarioId) params.append('usuarioId', String(filtros.usuarioId))
@@ -282,6 +308,11 @@ export async function listarEntrevistas(filtros?: {
   return []
 }
 
+
+
+
+
+
 export async function responderQuestao(
   entrevistaId: number,
   questaoId: number,
@@ -290,7 +321,6 @@ export async function responderQuestao(
 ) {
   const online = getIsOnline()
 
-  // SEMPRE salva localmente como PENDING e pega o ID da resposta
   const respostaId = await dbService.salvarRespostaLocal({
     questaoId,
     entrevistaId,
@@ -299,61 +329,60 @@ export async function responderQuestao(
     syncStatus: 'pending',
   })
 
-  // Só tenta enviar se ONLINE
   if (!online) {
     console.log('Offline - resposta salva localmente e será sincronizada depois')
     return
   }
 
-  // Se ONLINE: tenta enviar e marca como synced se sucesso
   try {
     console.log('Online - tentando enviar resposta...')
     await request(`/entrevistas/${entrevistaId}/responder`, {
       method: 'POST',
       body: JSON.stringify({ questaoId, opcaoTexto, justificativa }),
     })
-    // Sucesso: marca como synced no local usando ID da resposta
     await dbService.marcarComoSincronizado('respostas', respostaId as number)
     console.log('Resposta enviada e marcada como synced')
   } catch (error) {
-    // Erro ao enviar: fica como pending (vai sincronizar depois)
     console.log('Erro ao enviar resposta, ficará pending para sincronizar depois')
   }
 }
 
+
+
+
+
+
 export async function finalizarEntrevista(id: number) {
   const online = getIsOnline()
 
-  // Usar horário local do dispositivo com timezone
   const dataFim = getLocalISOString()
 
-  // SEMPRE marca como finalizada localmente PRIMEIRO como PENDING
   await dbService.finalizarEntrevistaLocal(id, dataFim)
 
-  // Só tenta enviar se ONLINE
   if (!online) {
     console.log('Offline - entrevista finalizada localmente e será sincronizada depois')
     return
   }
 
-  // Se ONLINE: tenta enviar e marca como synced se sucesso
   try {
     console.log('Online - tentando finalizar no servidor...')
     await request(`/entrevistas/${id}/finalizar`, { 
       method: 'POST',
       body: JSON.stringify({ dataFim }),
     })
-    // Sucesso: marca como synced no local
     await dbService.marcarComoSincronizado('entrevistas', id)
     await dbService.marcarTodasRespostasComoSincronizadas(id)
     console.log('Entrevista finalizada no servidor e marcada como synced')
   } catch (error) {
-    // Erro ao enviar: fica como pending (vai sincronizar depois)
     console.log('Erro ao finalizar no servidor, ficará pending para sincronizar depois')
   }
 }
 
-// Sincronização automática quando voltar online
+
+
+
+
+
 export async function sincronizar() {
   console.log('\n\n═══════════════════════════════════════════════════════════')
   console.log('SINCRONIZAÇÃO: CRIANDO REGISTROS NOVOS NO SERVIDOR')
@@ -372,7 +401,6 @@ export async function sincronizar() {
   const { usuarios, entrevistas, respostas } = await dbService.obterDadosPendentes()
   console.log(`Encontrados: ${usuarios.length} users, ${entrevistas.length} entrevistas, ${respostas.length} respostas`)
 
-  // Se tem respostas mas nenhuma entrevista, precisa buscar as entrevistas dessas respostas
   let entrevistasParaEnviar = entrevistas
   if (respostas.length > 0 && entrevistas.length === 0) {
     console.log('Encontradas respostas sem entrevistas pending. Buscando entrevistas das respostas...')
@@ -385,9 +413,8 @@ export async function sincronizar() {
   let enviados = 0
   let erros = 0
   const mapearEntrevistasLocaisParaServidor: Map<number, number> = new Map()
-  const entrevistasParaFinalizar: Array<{ id: number; dataFim: string }> = [] // Guardar IDs e dataFim de entrevistas para finalizar depois
+  const entrevistasParaFinalizar: Array<{ id: number; dataFim: string }> = []
 
-  // 1️⃣ CRIAR USUÁRIOS PRIMEIRO
   if (usuarios.length > 0) {
     console.log('\nCRIANDO USUÁRIOS NO SERVIDOR...')
     for (const usuario of usuarios) {
@@ -414,7 +441,6 @@ export async function sincronizar() {
     }
   }
 
-  // 2️⃣ CRIAR ENTREVISTAS (SEM FINALIZAR AINDA)
   if (entrevistasParaEnviar.length > 0) {
     console.log('\nCRIANDO ENTREVISTAS NO SERVIDOR...')
     for (const entrevista of entrevistasParaEnviar) {
@@ -436,10 +462,8 @@ export async function sincronizar() {
         const novoIdServidor = response.id
         console.log(`   Criada no servidor com ID ${novoIdServidor}`)
         
-        // Guardar mapeamento local → servidor para usar nas respostas
         mapearEntrevistasLocaisParaServidor.set(entrevista.id, novoIdServidor)
         
-        // Se estava finalizada, guardar para finalizar DEPOIS (após enviar respostas)
         if (entrevista.finalizada) {
           console.log(`     ⏳ Marcada para finalizar depois (após enviar respostas)`)
           entrevistasParaFinalizar.push({ 
@@ -457,7 +481,6 @@ export async function sincronizar() {
     }
   }
 
-  // 3️⃣ CRIAR RESPOSTAS (USANDO IDs DO SERVIDOR)
   if (respostas.length > 0) {
     console.log('\nCRIANDO RESPOSTAS NO SERVIDOR...')
     console.log(`   Total de respostas para sincronizar: ${respostas.length}`)
@@ -469,10 +492,8 @@ export async function sincronizar() {
         console.log(`     - entrevistaId local: ${resposta.entrevistaId}`)
         console.log(`     - syncStatus: ${resposta.syncStatus}`)
         
-        // Buscar o ID do servidor para essa entrevista
         let entrevistaServerId = mapearEntrevistasLocaisParaServidor.get(resposta.entrevistaId)
         
-        // Se não achou no mapa (entrevista foi criada online), usar o mesmo ID
         if (!entrevistaServerId) {
           console.log(`     Entrevista não no mapa, usando ID local como servidor: ${resposta.entrevistaId}`)
           entrevistaServerId = resposta.entrevistaId
@@ -495,7 +516,6 @@ export async function sincronizar() {
         console.log(`     Marcada como synced no banco local`)
         enviados++
       } catch (error: any) {
-        // Se entrevista já foi finalizada, marcar como synced mesmo assim (não é erro)
         if (error.message?.includes('já foi finalizada')) {
           console.log(`     Entrevista foi finalizada (respondida no passado, marcando como synced)`)
           await dbService.marcarComoSincronizado('respostas', resposta.id)
@@ -511,7 +531,6 @@ export async function sincronizar() {
     console.log('\nNenhuma resposta para sincronizar')
   }
 
-  // 4️⃣ FINALIZAR ENTREVISTAS (AGORA QUE RESPOSTAS JÁ FORAM ENVIADAS)
   if (entrevistasParaFinalizar.length > 0) {
     console.log('\nFINALIZANDO ENTREVISTAS NO SERVIDOR...')
     for (const entrevista of entrevistasParaFinalizar) {

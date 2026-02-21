@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { StyleSheet, View, Text } from 'react-native'
-import { BottomBar } from '@/src/components/home/BottomBar'
+import { BottomBar } from '@/src/components/BottomBar'
 import { Navbar } from '@/src/components/Navbar'
 import { Header, type FiltroHistorico } from '@/src/components/historico/Header'
 import { Cards } from '@/src/components/historico/Cards'

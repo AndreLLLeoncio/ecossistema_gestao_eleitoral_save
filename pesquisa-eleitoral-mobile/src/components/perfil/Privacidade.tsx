@@ -1,7 +1,6 @@
 import { View, StyleSheet, Text, Pressable } from "react-native"
 import Feather from '@expo/vector-icons/Feather';
 
-
 export function Privacidade() {
   return (
     <View style={styles.full}>

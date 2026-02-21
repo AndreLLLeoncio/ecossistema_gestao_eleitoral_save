@@ -61,7 +61,6 @@ export default function SincronizarScreen() {
     )
   }
 
-  // Carrega pendentes ao abrir tela
   useEffect(() => {
     carregarPendentes()
   }, [])

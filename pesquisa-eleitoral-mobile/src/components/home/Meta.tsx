@@ -14,17 +14,15 @@ export function Meta({}) {
 
     const carregarEntrevistasHoje = async () => {
       try {
-        // Pegar início e fim do dia atual em UTC
         const hoje = new Date()
         const ano = hoje.getFullYear()
         const mes = hoje.getMonth()
         const dia = hoje.getDate()
         
-        // Criar datas em UTC para evitar problemas de timezone
         const inicioHoje = new Date(Date.UTC(ano, mes, dia, 0, 0, 0, 0))
         const fimHoje = new Date(Date.UTC(ano, mes, dia, 23, 59, 59, 999))
 
-        console.log('📊 Buscando entrevistas do dia:', {
+        console.log('Buscando entrevistas do dia:', {
           hoje: hoje.toISOString(),
           inicioHoje: inicioHoje.toISOString(),
           fimHoje: fimHoje.toISOString(),
@@ -33,14 +31,13 @@ export function Meta({}) {
 
         const entrevistas = await listarEntrevistas({
           pesquisadorId: session.user.id,
-          finalizada: true, // Apenas entrevistas finalizadas
+          finalizada: true,
           dataInicio: inicioHoje.toISOString(),
           dataFim: fimHoje.toISOString(),
         })
 
-        console.log('📊 Entrevistas retornadas:', entrevistas.length)
+        console.log('Entrevistas retornadas:', entrevistas.length)
         
-        // Filtro adicional no frontend para garantir
         const entrevistasHoje = entrevistas.filter(e => {
           const dataEntrevista = new Date(e.dataInicio)
           const mesmaData = (
@@ -51,8 +48,8 @@ export function Meta({}) {
           return mesmaData
         })
 
-        console.log('📊 Entrevistas após filtro adicional:', entrevistasHoje.length)
-        console.log('📊 Detalhes:', entrevistasHoje.map(e => ({
+        console.log('Entrevistas após filtro adicional:', entrevistasHoje.length)
+        console.log('Detalhes:', entrevistasHoje.map(e => ({
           id: e.id,
           dataInicio: e.dataInicio,
           data: new Date(e.dataInicio).toLocaleDateString('pt-BR'),

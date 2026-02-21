@@ -5,7 +5,7 @@ import {
   Platform,
   StyleSheet,
   View,
-  Text,
+  Image,
 } from 'react-native'
 import { ThemedView } from '../src/components/ThemedView'
 import { Navbar } from '../src/components/Navbar'
@@ -19,15 +19,16 @@ export default function Login() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}>
-        <Navbar title="Login" />
+        <Navbar/>
 
 
         <View style={styles.content}>
-          <MaterialCommunityIcons name="database-search-outline" size={50} color="#166bca" />
+          {/* <MaterialCommunityIcons name="database-search-outline" size={50} color="#166bca" />
           <View style={styles.textContainer}>
             <Text style={styles.text}>ECOSSISTEMA</Text>
             <Text style={styles.text}>GESTÃO ELEITORAL</Text>
-          </View>
+          </View> */}
+          <Image source={require('../assets/logo-login.png')} style={{ width: "30%" }} resizeMode="contain" />
         </View>
 
         <LoginForm />

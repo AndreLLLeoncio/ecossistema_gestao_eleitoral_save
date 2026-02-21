@@ -31,7 +31,6 @@ export function useIsOnline() {
   useEffect(() => {
     console.log('Iniciando listener de conectividade')
     
-    // Verifica conexão inicial
     checkIsOnline().then(status => {
       setOnline(status)
       console.log('Status inicial:', status ? 'Online' : 'Offline')
@@ -65,7 +64,6 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
     let sincronizados = 0
     let erros = 0
 
-    // Sincronizar usuários criados offline
     console.log('\nSincronizando usuários...')
     for (const usuario of usuarios) {
       try {
@@ -88,11 +86,9 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
       }
     }
 
-    // Sincronizar entrevistas finalizadas offline
     console.log('\nSincronizando entrevistas...')
     for (const entrevista of entrevistas) {
       try {
-        // Se a entrevista foi criada offline, tentar criar no servidor
         if (!entrevista.id || entrevista.id < 0) {
           const result = await requestFn('/entrevistas', {
             method: 'POST',
@@ -104,7 +100,6 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
               longitude: entrevista.longitude,
             }),
           })
-          // TODO: Atualizar ID local com o ID do servidor
           console.log(`  Entrevista criada no servidor com ID ${result.id}`)
         }
 
@@ -122,11 +117,10 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
               errorCompleto: error
             })
             
-            // Se já foi finalizada, considerar como sucesso
             if (error.message?.includes('já foi finalizada') || error.message?.includes('Entrevista já foi finalizada')) {
               console.log(`  Entrevista ${entrevista.id} já estava finalizada no servidor`)
             } else {
-              throw error // Re-lança outros erros
+              throw error
             }
           }
         }
@@ -139,7 +133,6 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
       }
     }
 
-    // Sincronizar respostas
     console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
     console.log('SINCRONIZANDO RESPOSTAS')
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
@@ -169,7 +162,6 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
           errorCompleto: error
         })
         
-        // Se entrevista já foi finalizada, marcar resposta como sincronizada também
         if (error.message?.includes('já foi finalizada') || error.message?.includes('Entrevista já foi finalizada')) {
           console.log(`  Resposta ${resposta.id} - entrevista já finalizada, marcando como sincronizada`)
           await db.marcarComoSincronizado('respostas', resposta.id)

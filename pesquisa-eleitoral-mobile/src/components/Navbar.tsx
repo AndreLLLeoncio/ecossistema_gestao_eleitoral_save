@@ -1,28 +1,11 @@
-import { StyleSheet, View, Pressable, Text } from 'react-native'
-import { MaterialCommunityIcons } from '@expo/vector-icons'
+import { StyleSheet, View, Image } from 'react-native'
 
-interface NavbarProps {
-  title?: string
-  showBackButton?: boolean
-  rightAction?: {
-    label: string
-    onPress: () => void
-  }
-}
-
-export function Navbar({ title, showBackButton, rightAction }: NavbarProps) {
+export function Navbar() {
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <MaterialCommunityIcons name="database-search-outline" size={35} color="white" />
-        
-        <View style={styles.textContainer}>
-          <Text style={styles.text}>ECOSSISTEMA</Text>
-          <Text style={styles.text}>GESTÃO ELEITORAL</Text>
-        </View>
-
+        <Image source={require('../../assets/logo.png')} style={styles.image} resizeMode="contain" />
       </View>
-      
     </View>
   )
 }
@@ -30,7 +13,7 @@ export function Navbar({ title, showBackButton, rightAction }: NavbarProps) {
 const styles = StyleSheet.create({
   container: {
     paddingTop: 25,
-    paddingBottom: 20,
+    paddingBottom: 15,
     backgroundColor: '#166bca',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -41,7 +24,7 @@ const styles = StyleSheet.create({
   content: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    width: '25%',
     paddingHorizontal: 16,
   },
   textContainer: {
@@ -52,5 +35,9 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 14,
     fontWeight: '700',
+  },
+  image: {
+    width: "100%",
+    height: 50,
   },
 })

@@ -5,7 +5,7 @@ import { Meta } from '@/src/components/home/Meta';
 import { NovaColeta } from '@/src/components/home/NovaColeta';
 import { Status } from '@/src/components/home/Status';
 import { Dica } from '@/src/components/home/Dica';
-import { BottomBar } from '@/src/components/home/BottomBar';
+import { BottomBar } from '@/src/components/BottomBar';
 
 export default function Home() {
   return (

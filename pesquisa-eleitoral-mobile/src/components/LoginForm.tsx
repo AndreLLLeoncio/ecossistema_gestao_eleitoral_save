@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { Checkbox } from 'react-native-paper';
 import AntDesign from '@expo/vector-icons/AntDesign';
 
-
 import {
   ActivityIndicator,
   Alert,

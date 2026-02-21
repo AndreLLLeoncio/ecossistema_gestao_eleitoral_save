@@ -1,8 +1,7 @@
 import { Pressable, StyleSheet, View, Text } from 'react-native'
-import { Stack, router } from 'expo-router'
+import { router } from 'expo-router'
 import { Navbar } from '@/src/components/Navbar'
 import Feather from '@expo/vector-icons/Feather';
-// import Ionicons from '@expo/vector-icons/Ionicons';
 
 
 export default function ConcluidoScreen() {
@@ -20,7 +19,6 @@ export default function ConcluidoScreen() {
           </View>
           <View style={styles.actions}>
             <Pressable style={styles.primaryButton} onPress={() => router.replace('/cidadao')}>
-              {/* <Ionicons name="reload" size={27} color="#fff" /> */}
               <Text style={styles.primaryButtonText}>Cadastrar Próximo</Text>
             </Pressable>
             <Pressable style={styles.secondaryButton} onPress={() => router.replace('/home')}>

@@ -21,7 +21,6 @@ module.exports = async (prisma) => {
 
   const senhaHash = await bcrypt.hash('123456', 10)
 
-  // Criar usuário Admin
   await prisma.usuario.upsert({
     where: { email: 'admin@admin.com' },
     update: {},
@@ -33,7 +32,6 @@ module.exports = async (prisma) => {
     }
   })
 
-  // Criar usuário Anônimo padrão
   await prisma.usuario.upsert({
     where: { email: 'anonimo@anonimo.com' },
     update: {},

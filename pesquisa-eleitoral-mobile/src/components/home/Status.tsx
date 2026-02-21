@@ -4,7 +4,6 @@ import Feather from '@expo/vector-icons/Feather'
 import { getSession } from '@/src/stores/session'
 import { listarEntrevistas } from '@/src/services/api'
 
-
 export function Status({}) {
   const [totalHoje, setTotalHoje] = useState(0)
   const [totalSemana, setTotalSemana] = useState(0)
@@ -20,11 +19,9 @@ export function Status({}) {
         const mes = hoje.getMonth()
         const dia = hoje.getDate()
         
-        // Data de hoje (00:00:00 até 23:59:59 em UTC)
         const inicioHoje = new Date(Date.UTC(ano, mes, dia, 0, 0, 0, 0))
         const fimHoje = new Date(Date.UTC(ano, mes, dia, 23, 59, 59, 999))
 
-        // Data de 7 dias atrás
         const inicioSemana = new Date(Date.UTC(ano, mes, dia - 6, 0, 0, 0, 0))
 
         console.log('📊 Status - Buscando estatísticas:', {
@@ -34,7 +31,6 @@ export function Status({}) {
           inicioSemana: inicioSemana.toISOString(),
         })
 
-        // Buscar entrevistas de hoje
         const entrevistasHojeRaw = await listarEntrevistas({
           pesquisadorId: session.user.id,
           finalizada: true,
@@ -42,7 +38,6 @@ export function Status({}) {
           dataFim: fimHoje.toISOString(),
         })
 
-        // Filtro adicional para garantir apenas hoje
         const entrevistasHoje = entrevistasHojeRaw.filter(e => {
           const dataEntrevista = new Date(e.dataInicio)
           return (
@@ -52,7 +47,6 @@ export function Status({}) {
           )
         })
 
-        // Buscar entrevistas da semana
         const entrevistasSemanaRaw = await listarEntrevistas({
           pesquisadorId: session.user.id,
           finalizada: true,
@@ -60,7 +54,6 @@ export function Status({}) {
           dataFim: fimHoje.toISOString(),
         })
 
-        // Filtro adicional para garantir apenas últimos 7 dias
         const entrevistasSemana = entrevistasSemanaRaw.filter(e => {
           const dataEntrevista = new Date(e.dataInicio)
           return dataEntrevista >= inicioSemana && dataEntrevista <= fimHoje

@@ -1,7 +1,6 @@
 import { View, StyleSheet, Text } from "react-native"
 import Feather from '@expo/vector-icons/Feather';
 
-
 export function ColetasRecentesComponent({}) {
   return (
     <View style={styles.full}>
@@ -13,7 +12,6 @@ export function ColetasRecentesComponent({}) {
             <Text style={styles.text1}>Ana Silva</Text>
             <Text style={styles.text2}>Coletado ha 15 min</Text>
           </View>
-
         </View>
       </View>
     </View>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
-  FlatList,
   Pressable,
   Text,
   TextInput,
@@ -82,7 +81,6 @@ export default function Identificação() {
       let usuarioId: number | null = null
 
       if (opcao === 'anonimo') {
-        // Usar o usuário anônimo pré-definido (ID 17)
         usuarioId = 17
       }
 
@@ -118,7 +116,6 @@ export default function Identificação() {
         return
       }
 
-      // Capturar localização e criar entrevista diretamente com questionário ID 4
       const location = await getCurrentLocation()
       const entrevista = await iniciarEntrevista({
         questionarioId: 4,
@@ -140,47 +137,13 @@ export default function Identificação() {
 
   return (
     <ThemedView style={styles.main}>
-      {/* <Pressable style={styles.syncButton} onPress={() => router.push('/sincronizar')}>
-        <ThemedText style={styles.syncButtonText}>Sincronizar</ThemedText>
-      </Pressable> */}
-      
-      {/* <View style={styles.header}>
-        <ThemedText type="title">Selecionar Cidadão</ThemedText>
-        <ThemedText style={styles.subtitle}>Escolha como vincular o entrevistado para iniciar a entrevista.</ThemedText>
-      </View> */}
 
       {loading && <ActivityIndicator size="large" color="#0a7ea4" />}
       {error ? <ThemedText style={styles.error}>{error}</ThemedText> : null}
 
       {!loading && (
         <View style={styles.card}>
-          {/* <ThemedText type="defaultSemiBold">Tipo de cidadão</ThemedText> */}
           <Tipo opcao={opcao} onChange={setOpcao} />
-
-          {/* {opcao === 'existente' && (
-            <View style={styles.section}>
-              <ThemedText style={styles.sectionTitle}>Selecione um cidadão</ThemedText>
-              <FlatList
-                data={entrevistados}
-                keyExtractor={(item) => String(item.id)}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 10 }}
-                ListEmptyComponent={<ThemedText>Nenhum cidadão cadastrado.</ThemedText>}
-                renderItem={({ item }) => {
-                  const active = selecionadoId === item.id
-                  return (
-                    <Pressable
-                      style={[styles.cardMini, active && styles.optionActive]}
-                      onPress={() => setSelecionadoId(item.id)}>
-                      <ThemedText style={active ? styles.optionTextActive : undefined}>{item.nome}</ThemedText>
-                      <ThemedText style={styles.muted}>{item.email}</ThemedText>
-                    </Pressable>
-                  )
-                }}
-              />
-            </View>
-          )} */}
 
           {opcao === 'novo' && (
             <View style={styles.section}>
@@ -205,7 +168,10 @@ export default function Identificação() {
                 keyboardType="phone-pad"
                 style={styles.input}
               />
-              <ThemedText style={styles.fieldLabel}>Email (opcional)</ThemedText>
+              <View style={styles.fieldLabelRow}>
+                <ThemedText style={styles.fieldLabel}>Email</ThemedText>
+                <Text style={styles.fieldRequired}>*</Text>
+              </View>
               <TextInput
                 placeholder="email@exemplo.com"
                 value={novoEmail}
@@ -214,25 +180,8 @@ export default function Identificação() {
                 keyboardType="email-address"
                 style={styles.input}
               />
-
-              {/* <ThemedText style={styles.fieldLabel}>Idade</ThemedText>
-              <TextInput
-                placeholder="Idade (opcional)"
-                value={novoIdade}
-                onChangeText={setNovoIdade}
-                keyboardType="number-pad"
-                style={styles.input}
-              /> */}
-              {/* <ThemedText style={styles.fieldLabel}>Endereço</ThemedText>
-              <TextInput
-                placeholder="Endereço (opcional)"
-                value={novoEndereco}
-                onChangeText={setNovoEndereco}
-                style={styles.input}
-              /> */}
             </View>
           )}
-
 
           {opcao === 'anonimo' && (
             <View style={styles.sectionAnonimo}>

@@ -1,6 +1,5 @@
-import { View, StyleSheet, Text, Pressable } from "react-native"
+import { View, StyleSheet, Text} from "react-native"
 import Feather from '@expo/vector-icons/Feather';
-
 
 export function Header() {
   return (
