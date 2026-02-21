@@ -130,6 +130,31 @@ export async function listarEntrevistados() {
 
 
 
+export async function verificarEmailExistente(email: string): Promise<{ existe: boolean; usuario?: any }> {
+  const online = getIsOnline()
+  
+  if (!online) {
+    return { existe: false }
+  }
+
+  try {
+    const encodedEmail = encodeURIComponent(email)
+    const response = await request<{ existe: boolean; usuario?: any }>(
+      `/usuarios/entrevistados/verificar-email/${encodedEmail}`,
+      { method: 'GET' }
+    )
+    return response
+  } catch (error) {
+    console.log('Erro ao verificar email:', error)
+    return { existe: false }
+  }
+}
+
+
+
+
+
+
 export async function criarEntrevistado(payload: {
   nome: string
   email: string

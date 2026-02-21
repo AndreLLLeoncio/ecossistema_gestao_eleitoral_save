@@ -3,7 +3,8 @@ const {
   obterEntrevistados,
   obterEntrevistadoPorId,
   atualizarEntrevistado,
-  deletarEntrevistado
+  deletarEntrevistado,
+  verificarEmailExistente
 } = require('./usuario.service')
 
 async function criarEntrevistadoController(req, res) {
@@ -62,10 +63,21 @@ async function deletarEntrevistadoController(req, res) {
   }
 }
 
+async function verificarEmailController(req, res) {
+  try {
+    const { email } = req.params
+    const resultado = await verificarEmailExistente(email)
+    res.json(resultado)
+  } catch (erro) {
+    res.status(400).json({ error: erro.message })
+  }
+}
+
 module.exports = {
   criarEntrevistadoController,
   listarEntrevistadosController,
   obterEntrevistadoController,
   atualizarEntrevistadoController,
-  deletarEntrevistadoController
+  deletarEntrevistadoController,
+  verificarEmailController
 }

@@ -173,10 +173,30 @@ async function deletarEntrevistado(id) {
   return { message: 'Entrevistado deletado com sucesso' }
 }
 
+async function verificarEmailExistente(email) {
+  if (!email) {
+    return { existe: false }
+  }
+
+  const usuario = await prisma.usuario.findUnique({
+    where: { email }
+  })
+
+  return { 
+    existe: !!usuario,
+    usuario: usuario ? {
+      id: usuario.id,
+      nome: usuario.nome,
+      email: usuario.email
+    } : null
+  }
+}
+
 module.exports = {
   criarEntrevistado,
   obterEntrevistados,
   obterEntrevistadoPorId,
   atualizarEntrevistado,
-  deletarEntrevistado
+  deletarEntrevistado,
+  verificarEmailExistente
 }

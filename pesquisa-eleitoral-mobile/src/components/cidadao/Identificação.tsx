@@ -14,6 +14,7 @@ import {
   criarEntrevistado,
   listarEntrevistados,
   iniciarEntrevista,
+  verificarEmailExistente,
 } from '../../services/api'
 import { getSession } from '../../stores/session'
 import { getCurrentLocation } from '../../utils/geolocation'
@@ -35,6 +36,9 @@ export default function Identificação() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [verificandoEmail, setVerificandoEmail] = useState(false)
+  const [emailJaExiste, setEmailJaExiste] = useState(false)
+  const [usuarioExistente, setUsuarioExistente] = useState<any>(null)
 
   useEffect(() => {
     if (!session) {
@@ -69,6 +73,31 @@ export default function Identificação() {
     }
   }, [session])
 
+  // Verificar se email já existe (com debounce)
+  useEffect(() => {
+    if (opcao !== 'novo' || !novoEmail || novoEmail.length < 3) {
+      setEmailJaExiste(false)
+      setUsuarioExistente(null)
+      return
+    }
+
+    const verificarEmail = async () => {
+      setVerificandoEmail(true)
+      try {
+        const resultado = await verificarEmailExistente(novoEmail)
+        setEmailJaExiste(resultado.existe)
+        setUsuarioExistente(resultado.usuario || null)
+      } catch (err) {
+        console.log('Erro ao verificar email:', err)
+      } finally {
+        setVerificandoEmail(false)
+      }
+    }
+
+    const timeoutId = setTimeout(verificarEmail, 800)
+    return () => clearTimeout(timeoutId)
+  }, [novoEmail, opcao])
+
   const handleConfirmar = async () => {
     if (!session) {
       router.replace('/login')
@@ -96,6 +125,11 @@ export default function Identificação() {
       if (opcao === 'novo') {
         if (!novoNome || !novoEmail) {
           setError('Informe nome e email do novo cidadão')
+          setSaving(false)
+          return
+        }
+        if (emailJaExiste) {
+          setError(`Email já cadastrado para ${usuarioExistente?.nome || 'outro usuário'}`)
           setSaving(false)
           return
         }
@@ -178,8 +212,31 @@ export default function Identificação() {
                 onChangeText={setNovoEmail}
                 autoCapitalize="none"
                 keyboardType="email-address"
-                style={styles.input}
+                style={[
+                  styles.input,
+                  emailJaExiste && styles.inputError
+                ]}
               />
+              {verificandoEmail && (
+                <View style={styles.emailVerificacao}>
+                  <ActivityIndicator size="small" color="#166BCA" />
+                  <Text style={styles.emailVerificacaoTexto}>Verificando email...</Text>
+                </View>
+              )}
+              {!verificandoEmail && emailJaExiste && usuarioExistente && (
+                <View style={styles.emailExistente}>
+                  <Feather name="alert-circle" size={18} color="#dc2626" />
+                  <Text style={styles.emailExistenteTexto}>
+                    Email já cadastrado para {usuarioExistente.nome}
+                  </Text>
+                </View>
+              )}
+              {!verificandoEmail && novoEmail.length > 3 && !emailJaExiste && (
+                <View style={styles.emailDisponivel}>
+                  <Feather name="check-circle" size={18} color="#16a34a" />
+                  <Text style={styles.emailDisponivelTexto}>Email disponível</Text>
+                </View>
+              )}
             </View>
           )}
 
