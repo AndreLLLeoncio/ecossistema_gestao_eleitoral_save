@@ -2,14 +2,12 @@ require('dotenv').config()
 const prisma = require('../src/shared/prisma')
 
 async function main() {
-  console.log('🌱 Iniciando seeds...')
+  console.log('Iniciando seeds...')
 
   await require('./seeds/perfis.seed')(prisma)
   await require('./seeds/usuarios.seed')(prisma)
-  // futuramente:
-  // await require('./seeds/questionarios.seed')(prisma)
 
-  console.log('✅ Seeds finalizadas')
+  console.log('Seeds finalizadas')
 }
 
 main()

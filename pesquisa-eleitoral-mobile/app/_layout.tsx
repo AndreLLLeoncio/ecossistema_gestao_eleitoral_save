@@ -17,28 +17,26 @@ export default function RootLayout() {
   const autoSyncEmAndamento = useRef(false)
 
   useEffect(() => {
-    console.log('\n✨ ========================================')
-    console.log('✨ APP INICIANDO - Configurando banco de dados')
-    console.log('✨ ========================================\n')
+    console.log('\n========================================')
+    console.log('APP INICIANDO - Configurando banco de dados')
+    console.log('========================================\n')
     
-    // Verificar conexão logo de início
     checkIsOnline().then((online) => {
-      console.log(`📡 Status inicial de conexão: ${online ? '🟢 Online' : '🔴 Offline'}`)
+      console.log(`Status inicial de conexão: ${online ? 'Online' : 'Offline'}`)
     })
 
-    // Inicializar banco de dados
     dbService.initializeDatabase()
       .then(() => {
-        console.log('🎉 BANCO DE DADOS PRONTO PARA USO!\n')
+        console.log('BANCO DE DADOS PRONTO PARA USO!\n')
         setDbReady(true)
         
       })
       .catch((err) => {
-        console.error('\n❌ ======================================')
-        console.error('❌ ERRO AO INICIALIZAR BANCO:')
+        console.error('\n======================================')
+        console.error('ERRO AO INICIALIZAR BANCO:')
         console.error(err)
-        console.error('❌ ======================================\n')
-        setDbReady(true) // Mesmo com erro, deixar o app tentar continuar
+        console.error('======================================\n')
+        setDbReady(true)
       })
   }, [])
 
@@ -66,11 +64,11 @@ export default function RootLayout() {
           return
         }
 
-        console.log('📡 Online com pendencias, iniciando sincronizacao automatica...')
+        console.log('Online com pendencias, iniciando sincronizacao automatica...')
         return sincronizar()
       })
       .catch((error) => {
-        console.error('❌ Erro na sincronizacao automatica:', error)
+        console.error('Erro na sincronizacao automatica:', error)
       })
       .finally(() => {
         autoSyncEmAndamento.current = false
@@ -78,7 +76,7 @@ export default function RootLayout() {
   }, [dbReady, isOnline])
 
   if (!dbReady) {
-    return null // Aguarda banco estar pronto
+    return null
   }
 
   return (

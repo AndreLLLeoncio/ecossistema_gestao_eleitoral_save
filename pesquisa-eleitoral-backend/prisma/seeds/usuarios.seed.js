@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs')
 
 module.exports = async (prisma) => {
-  console.log('🌱 Seed usuários')
+  console.log('Seed usuários')
 
   const adminPerfil = await prisma.perfil.findUnique({
     where: { nome: 'ADMIN' }

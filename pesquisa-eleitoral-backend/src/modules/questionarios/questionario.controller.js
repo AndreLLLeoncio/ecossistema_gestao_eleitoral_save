@@ -4,7 +4,6 @@ async function criar(req, res) {
   try {
     const { titulo, questoes } = req.body
 
-    // Validações
     if (!titulo) {
       return res.status(400).json({
         message: 'Título é obrigatório'
@@ -17,7 +16,6 @@ async function criar(req, res) {
       })
     }
 
-    // Validar cada questão
     for (const q of questoes) {
       if (!q.enunciado) {
         return res.status(400).json({
@@ -25,7 +23,6 @@ async function criar(req, res) {
         })
       }
 
-      // Todas as questões são múltipla escolha, então deve ter opções
       if (!q.opcoes || q.opcoes.length < 2) {
         return res.status(400).json({
           message: 'Cada questão deve ter pelo menos 2 opções'

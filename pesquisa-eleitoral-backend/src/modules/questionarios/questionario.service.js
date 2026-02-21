@@ -9,7 +9,6 @@ async function criarQuestionario(titulo, questoes = []) {
     throw new Error('Questionário deve ter pelo menos uma questão')
   }
 
-  // Criar questionário com suas questões e opções como JSON
   const questionario = await prisma.questionario.create({
     data: {
       titulo,
@@ -68,7 +67,6 @@ async function atualizarQuestionario(id, titulo, ativo) {
 }
 
 async function deletarQuestionario(id) {
-  // Prisma deleta em cascata automaticamente
   await prisma.questionario.delete({
     where: { id }
   })

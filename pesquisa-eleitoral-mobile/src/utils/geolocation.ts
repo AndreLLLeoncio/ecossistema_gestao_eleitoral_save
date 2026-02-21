@@ -5,19 +5,11 @@ export interface GeolocationCoordinates {
   longitude: number
 }
 
-/**
- * Solicita permissão de localização ao usuário
- * @returns Promise<boolean> true se permissão foi concedida
- */
 export async function requestLocationPermission(): Promise<boolean> {
   const { status } = await Location.requestForegroundPermissionsAsync()
   return status === 'granted'
 }
 
-/**
- * Obtém a localização atual do dispositivo
- * @returns GeolocationCoordinates com localização atual
- */
 export async function getCurrentLocation(): Promise<GeolocationCoordinates> {
   const hasPermission = await requestLocationPermission()
   if (!hasPermission) {
@@ -34,12 +26,6 @@ export async function getCurrentLocation(): Promise<GeolocationCoordinates> {
   }
 }
 
-/**
- * Obtém endereço reverso a partir de coordenadas
- * @param latitude latitude da localização
- * @param longitude longitude da localização
- * @returns Promise<Location.LocationGeocodedAddress[] | null> endereço ou null
- */
 export async function getAddressFromCoordinates(
   latitude: number,
   longitude: number

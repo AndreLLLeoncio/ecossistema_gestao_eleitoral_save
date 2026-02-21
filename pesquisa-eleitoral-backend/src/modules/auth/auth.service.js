@@ -38,7 +38,6 @@ async function login(email, senha) {
 }
 
 async function signup(nome, email, senha, perfilId = 2) {
-  // Verificar se email já existe
   const usuarioExistente = await prisma.usuario.findUnique({
     where: { email }
   })
@@ -47,11 +46,9 @@ async function signup(nome, email, senha, perfilId = 2) {
     throw new Error('Email já cadastrado')
   }
 
-  // Criptografar senha
   const saltRounds = 10
   const senhaHash = await bcrypt.hash(senha, saltRounds)
 
-  // Criar novo usuário
   const usuario = await prisma.usuario.create({
     data: {
       nome,

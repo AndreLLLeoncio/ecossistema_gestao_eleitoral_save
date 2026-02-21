@@ -1,5 +1,5 @@
 module.exports = async (prisma) => {
-  console.log('🌱 Seed perfis')
+  console.log('Seed perfis')
 
   const perfis = ['ADMIN', 'PESQUISADOR', 'ENTREVISTADO']
 

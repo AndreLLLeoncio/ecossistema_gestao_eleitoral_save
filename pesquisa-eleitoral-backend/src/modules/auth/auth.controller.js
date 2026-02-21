@@ -20,7 +20,6 @@ async function signup(req, res) {
   try {
     const { nome, email, senha, perfilId } = req.body
 
-    // Validações
     if (!nome || !email || !senha) {
       return res.status(400).json({ message: 'Nome, email e senha são obrigatórios' })
     }

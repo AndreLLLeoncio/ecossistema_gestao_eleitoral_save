@@ -1,7 +1,6 @@
 const prisma = require('../../shared/prisma')
 
 async function iniciarEntrevista(questionarioId, usuarioId, pesquisadorId, latitude, longitude, dataInicio) {
-  // Validar questionário existe
   const questionario = await prisma.questionario.findUnique({
     where: { id: questionarioId },
     include: { questoes: true }
@@ -15,7 +14,6 @@ async function iniciarEntrevista(questionarioId, usuarioId, pesquisadorId, latit
     throw new Error('Questionário não está ativo')
   }
 
-  // Validar usuário entrevistado existe
   const usuario = await prisma.usuario.findUnique({
     where: { id: usuarioId }
   })
@@ -24,7 +22,6 @@ async function iniciarEntrevista(questionarioId, usuarioId, pesquisadorId, latit
     throw new Error('Usuário entrevistado não encontrado')
   }
 
-  // Validar pesquisador existe
   const pesquisador = await prisma.usuario.findUnique({
     where: { id: pesquisadorId }
   })
@@ -33,7 +30,6 @@ async function iniciarEntrevista(questionarioId, usuarioId, pesquisadorId, latit
     throw new Error('Pesquisador não encontrado')
   }
 
-  // Criar entrevista com geolocalização
   const entrevista = await prisma.entrevista.create({
     data: {
       questionarioId,
@@ -98,7 +94,6 @@ async function listarEntrevistas(filtros = {}) {
     where.finalizada = filtros.finalizada
   }
 
-  // Filtro por data
   if (filtros.dataInicio || filtros.dataFim) {
     where.dataInicio = {}
     if (filtros.dataInicio) {
@@ -109,7 +104,7 @@ async function listarEntrevistas(filtros = {}) {
     }
   }
 
-  console.log('🔍 Filtros aplicados:', JSON.stringify(where, null, 2))
+  console.log('Filtros aplicados:', JSON.stringify(where, null, 2))
 
   const entrevistas = await prisma.entrevista.findMany({
     where,
@@ -128,9 +123,9 @@ async function listarEntrevistas(filtros = {}) {
     }
   })
 
-  console.log(`📊 Total de entrevistas encontradas: ${entrevistas.length}`)
+  console.log(`Total de entrevistas encontradas: ${entrevistas.length}`)
   if (filtros.dataInicio || filtros.dataFim) {
-    console.log('📅 Datas das entrevistas:', entrevistas.map(e => ({
+    console.log('Datas das entrevistas:', entrevistas.map(e => ({
       id: e.id,
       dataInicio: e.dataInicio,
       pesquisadorId: e.pesquisadorId,
@@ -141,7 +136,6 @@ async function listarEntrevistas(filtros = {}) {
 }
 
 async function responderQuestao(entrevistaId, questaoId, opcaoTexto, justificativa) {
-  // Validar entrevista
   const entrevista = await prisma.entrevista.findUnique({
     where: { id: entrevistaId }
   })
@@ -154,7 +148,6 @@ async function responderQuestao(entrevistaId, questaoId, opcaoTexto, justificati
     throw new Error('Entrevista já foi finalizada')
   }
 
-  // Validar questão pertence ao questionário
   const questao = await prisma.questao.findUnique({
     where: { id: questaoId }
   })
@@ -163,7 +156,6 @@ async function responderQuestao(entrevistaId, questaoId, opcaoTexto, justificati
     throw new Error('Questão não pertence a este questionário')
   }
 
-  // Validar que opcaoTexto é válido (está na lista de opções JSON)
   if (opcaoTexto) {
     const opcoes = Array.isArray(questao.opcoes) ? questao.opcoes : []
     const opcaoValida = opcoes.some(op => op.texto === opcaoTexto)
@@ -173,7 +165,6 @@ async function responderQuestao(entrevistaId, questaoId, opcaoTexto, justificati
     }
   }
 
-  // Verificar se já respondeu essa questão
   const respostaExistente = await prisma.resposta.findFirst({
     where: {
       entrevistaId,
@@ -182,7 +173,6 @@ async function responderQuestao(entrevistaId, questaoId, opcaoTexto, justificati
   })
 
   if (respostaExistente) {
-    // Atualizar resposta existente
     return await prisma.resposta.update({
       where: { id: respostaExistente.id },
       data: {
@@ -192,7 +182,6 @@ async function responderQuestao(entrevistaId, questaoId, opcaoTexto, justificati
     })
   }
 
-  // Criar nova resposta
   return await prisma.resposta.create({
     data: {
       entrevistaId,
@@ -203,7 +192,6 @@ async function responderQuestao(entrevistaId, questaoId, opcaoTexto, justificati
   })
 }
 
-// Responder várias questões de uma entrevista em lote
 async function responderMultiplas(entrevistaId, respostas) {
   if (!Array.isArray(respostas) || respostas.length === 0) {
     throw new Error('Lista de respostas é obrigatória')

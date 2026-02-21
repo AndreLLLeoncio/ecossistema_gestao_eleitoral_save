@@ -8,7 +8,7 @@ export async function checkIsOnline(): Promise<boolean> {
   try {
     const state = await NetInfo.fetch()
     isOnline = state.isConnected ?? false
-    console.log(`📡 Status de conexão: ${isOnline ? 'Online' : 'Offline'}`, {
+    console.log(`Status de conexão: ${isOnline ? 'Online' : 'Offline'}`, {
       isConnected: state.isConnected,
       isInternetReachable: state.isInternetReachable,
       type: state.type,
@@ -29,19 +29,19 @@ export function useIsOnline() {
   const [online, setOnline] = useState(isOnline)
 
   useEffect(() => {
-    console.log('📡 Iniciando listener de conectividade')
+    console.log('Iniciando listener de conectividade')
     
     // Verifica conexão inicial
     checkIsOnline().then(status => {
       setOnline(status)
-      console.log('📡 Status inicial:', status ? 'Online' : 'Offline')
+      console.log('Status inicial:', status ? 'Online' : 'Offline')
     })
     
     const unsubscribe = NetInfo.addEventListener((state) => {
       const connected = state.isConnected ?? false
       isOnline = connected
       setOnline(connected)
-      console.log(`📡 Conexão mudou: ${connected ? 'Online' : 'Offline'}`, state)
+      console.log(`Conexão mudou: ${connected ? 'Online' : 'Offline'}`, state)
     })
 
     return unsubscribe
@@ -52,9 +52,7 @@ export function useIsOnline() {
 
 export async function sincronizarDados(requestFn: (path: string, options?: RequestInit) => Promise<any>) {
   console.log('\n')
-  console.log('▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓')
   console.log('sincronizarDados() INICIADA')
-  console.log('▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓')
   
   try {
     console.log('📦 Buscando dados pendentes do SQLite...')
