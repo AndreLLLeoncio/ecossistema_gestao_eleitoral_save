@@ -32,7 +32,6 @@ export default function Identificação() {
   const [novoEmail, setNovoEmail] = useState('')
   const [novoTelefone, setNovoTelefone] = useState('')
   const [novoIdade, setNovoIdade] = useState('')
-  const [novoEndereco, setNovoEndereco] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -73,7 +72,6 @@ export default function Identificação() {
     }
   }, [session])
 
-  // Verificar se email já existe (com debounce)
   useEffect(() => {
     if (opcao !== 'novo' || !novoEmail || novoEmail.length < 3) {
       setEmailJaExiste(false)
@@ -139,7 +137,6 @@ export default function Identificação() {
           email: novoEmail,
           telefone: novoTelefone || undefined,
           idade: Number.isNaN(idadeNum) ? undefined : idadeNum,
-          endereco: novoEndereco || undefined,
         })
         usuarioId = criado.usuario.id
       }

@@ -158,9 +158,10 @@ export async function verificarEmailExistente(email: string): Promise<{ existe: 
 export async function criarEntrevistado(payload: {
   nome: string
   email: string
+  cpf?: string | null
   telefone?: string | null
   idade?: number | null
-  endereco?: string | null
+  enderecoId?: number | null
 }) {
   const online = getIsOnline()
   console.log(`Criar entrevistado "${payload.nome}" - Online: ${online}`)
@@ -169,7 +170,7 @@ export async function criarEntrevistado(payload: {
     try {
       console.log('Tentando criar no servidor...')
       const response = await request<{
-        usuario: { id: number; nome: string; email: string; telefone?: string; idade?: number; endereco?: string; perfil: string }
+        usuario: { id: number; nome: string; cpf?: string; email: string; telefone?: string; idade?: number; enderecoId?: number; perfil: string }
         senhaTemporaria: string
       }>('/usuarios/entrevistados', {
         method: 'POST',
@@ -189,13 +190,190 @@ export async function criarEntrevistado(payload: {
     usuario: {
       id: userId as number,
       nome: payload.nome,
+      cpf: payload.cpf || undefined,
       email: payload.email || '',
       telefone: payload.telefone || undefined,
       idade: payload.idade || undefined,
-      endereco: payload.endereco || undefined,
+      enderecoId: payload.enderecoId || undefined,
       perfil: 'entrevistado',
     },
     senhaTemporaria: 'offline',
+  }
+}
+
+
+
+
+
+
+export async function atualizarEntrevistado(id: number, payload: {
+  nome?: string
+  cpf?: string | null
+  telefone?: string | null
+  idade?: number | null
+  enderecoId?: number | null
+}) {
+  const online = getIsOnline()
+  console.log(`Atualizar usuário ${id} - Online: ${online}`)
+
+  if (!online) {
+    throw new Error('Atualização requer conexão com a internet')
+  }
+
+  try {
+    console.log('Tentando atualizar no servidor...')
+    const response = await request<{
+      id: number
+      nome: string
+      cpf?: string
+      email: string
+      telefone?: string
+      idade?: number
+      enderecoId?: number
+      endereco?: any
+      perfil: string
+    }>(`/usuarios/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    })
+    console.log(`Usuário ${id} atualizado no servidor`)
+    return response
+  } catch (error) {
+    console.error('Erro ao atualizar usuário:', error)
+    throw error
+  }
+}
+
+
+
+
+
+
+export async function obterUsuario(id: number) {
+  const online = getIsOnline()
+  console.log(`Obter usuário ${id} - Online: ${online}`)
+
+  if (!online) {
+    throw new Error('Consulta de usuário requer conexão com a internet')
+  }
+
+  try {
+    console.log('Tentando buscar usuário do servidor...')
+    const response = await request<{
+      id: number
+      nome: string
+      cpf?: string
+      email: string
+      telefone?: string
+      idade?: number
+      enderecoId?: number
+      endereco?: {
+        id: number
+        logradouro?: string
+        numero?: string
+        complemento?: string
+        bairro?: string
+        cidade?: string
+        uf?: string
+        cep?: string
+      }
+      perfil: string
+    }>(`/usuarios/${id}`, {
+      method: 'GET',
+    })
+    console.log(`Usuário ${id} obtido do servidor`)
+    return response
+  } catch (error) {
+    console.error('Erro ao obter usuário:', error)
+    throw error
+  }
+}
+
+
+
+
+
+
+export async function criarEndereco(payload: {
+  logradouro?: string | null
+  numero?: string | null
+  complemento?: string | null
+  bairro?: string | null
+  cidade?: string | null
+  uf?: string | null
+  cep?: string | null
+}) {
+  const online = getIsOnline()
+  console.log(`Criar endereço - Online: ${online}`)
+
+  if (!online) {
+    throw new Error('Criação de endereço requer conexão com a internet')
+  }
+
+  try {
+    console.log('Tentando criar endereço no servidor...')
+    const response = await request<{
+      id: number
+      logradouro?: string
+      numero?: string
+      complemento?: string
+      bairro?: string
+      cidade?: string
+      uf?: string
+      cep?: string
+    }>('/enderecos', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+    console.log(`Endereço criado no servidor com ID ${response.id}`)
+    return response
+  } catch (error) {
+    console.error('Erro ao criar endereço:', error)
+    throw error
+  }
+}
+
+
+
+
+
+
+export async function atualizarEndereco(id: number, payload: {
+  logradouro?: string | null
+  numero?: string | null
+  complemento?: string | null
+  bairro?: string | null
+  cidade?: string | null
+  uf?: string | null
+  cep?: string | null
+}) {
+  const online = getIsOnline()
+  console.log(`Atualizar endereço ${id} - Online: ${online}`)
+
+  if (!online) {
+    throw new Error('Atualização de endereço requer conexão com a internet')
+  }
+
+  try {
+    console.log('Tentando atualizar endereço no servidor...')
+    const response = await request<{
+      id: number
+      logradouro?: string
+      numero?: string
+      complemento?: string
+      bairro?: string
+      cidade?: string
+      uf?: string
+      cep?: string
+    }>(`/enderecos/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    })
+    console.log(`Endereço ${id} atualizado no servidor`)
+    return response
+  } catch (error) {
+    console.error('Erro ao atualizar endereço:', error)
+    throw error
   }
 }
 

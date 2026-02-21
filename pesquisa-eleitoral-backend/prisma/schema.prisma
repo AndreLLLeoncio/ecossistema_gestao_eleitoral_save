@@ -12,16 +12,30 @@ model Perfil {
   usuarios Usuario[]
 }
 
+model Endereco {
+  id          Int       @id @default(autoincrement())
+  logradouro  String?
+  numero      String?
+  complemento String?
+  bairro      String?
+  cidade      String?
+  uf          String?
+  cep         String?
+  usuarios    Usuario[]
+}
+
 model Usuario {
   id        Int        @id @default(autoincrement())
   nome      String
+  cpf       String?    @unique
   email     String?    @unique
   senha     String?
   telefone  String?
   idade     Int?
-  endereco  String?
+  enderecoId Int?
   perfilId  Int
   perfil    Perfil     @relation(fields: [perfilId], references: [id])
+  endereco  Endereco?  @relation(fields: [enderecoId], references: [id])
   entrevistasRespondidas Entrevista[] @relation("EntrevistasRespondidas")
   entrevistasConduzidas  Entrevista[] @relation("EntrevistasConduzidas")
 }

@@ -4,18 +4,20 @@ const {
   obterEntrevistadoPorId,
   atualizarEntrevistado,
   deletarEntrevistado,
-  verificarEmailExistente
+  verificarEmailExistente,
+  atualizarUsuario,
+  obterUsuarioPorId
 } = require('./usuario.service')
 
 async function criarEntrevistadoController(req, res) {
   try {
-    const { nome, email, telefone, idade, endereco } = req.body
+    const { nome, email, telefone, idade, cpf, enderecoId } = req.body
 
     if (!nome) {
       return res.status(400).json({ error: 'Nome é obrigatório' })
     }
 
-    const resultado = await criarEntrevistado(nome, email, telefone, idade, endereco)
+    const resultado = await criarEntrevistado(nome, email, telefone, idade, cpf, enderecoId)
     res.status(201).json(resultado)
   } catch (erro) {
     res.status(400).json({ error: erro.message })
@@ -44,9 +46,9 @@ async function obterEntrevistadoController(req, res) {
 async function atualizarEntrevistadoController(req, res) {
   try {
     const { id } = req.params
-    const { nome, telefone, idade, endereco } = req.body
+    const { nome, cpf, telefone, idade, enderecoId } = req.body
 
-    const usuario = await atualizarEntrevistado(parseInt(id), nome, telefone, idade, endereco)
+    const usuario = await atualizarEntrevistado(parseInt(id), nome, cpf, telefone, idade, enderecoId)
     res.json(usuario)
   } catch (erro) {
     res.status(400).json({ error: erro.message })
@@ -73,11 +75,35 @@ async function verificarEmailController(req, res) {
   }
 }
 
+async function atualizarUsuarioController(req, res) {
+  try {
+    const { id } = req.params
+    const { nome, cpf, telefone, idade, enderecoId } = req.body
+
+    const usuario = await atualizarUsuario(parseInt(id), nome, cpf, telefone, idade, enderecoId)
+    res.json(usuario)
+  } catch (erro) {
+    res.status(400).json({ error: erro.message })
+  }
+}
+
+async function obterUsuarioController(req, res) {
+  try {
+    const { id } = req.params
+    const usuario = await obterUsuarioPorId(parseInt(id))
+    res.json(usuario)
+  } catch (erro) {
+    res.status(404).json({ error: erro.message })
+  }
+}
+
 module.exports = {
   criarEntrevistadoController,
   listarEntrevistadosController,
   obterEntrevistadoController,
   atualizarEntrevistadoController,
   deletarEntrevistadoController,
-  verificarEmailController
+  verificarEmailController,
+  atualizarUsuarioController,
+  obterUsuarioController
 }

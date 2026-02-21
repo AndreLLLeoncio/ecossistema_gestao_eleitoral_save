@@ -1,7 +1,7 @@
 const prisma = require('../../shared/prisma')
 const bcrypt = require('bcryptjs')
 
-async function criarEntrevistado(nome, email, telefone = null, idade = null, endereco = null) {
+async function criarEntrevistado(nome, email, telefone = null, idade = null, cpf = null, enderecoId = null) {
   if (email) {
     const usuarioExistente = await prisma.usuario.findUnique({
       where: { email }
@@ -31,23 +31,26 @@ async function criarEntrevistado(nome, email, telefone = null, idade = null, end
   const usuario = await prisma.usuario.create({
     data: {
       nome,
+      cpf: cpf || null,
       email: email || null,
       senha: senhaHash,
       telefone: telefone || null,
       idade,
-      endereco,
+      enderecoId: enderecoId || null,
       perfilId: perfilEntrevistado.id
     },
-    include: { perfil: true }
+    include: { perfil: true, endereco: true }
   })
 
   return {
     usuario: {
       id: usuario.id,
       nome: usuario.nome,
+      cpf: usuario.cpf,
       email: usuario.email,
       telefone: usuario.telefone,
       idade: usuario.idade,
+      enderecoId: usuario.enderecoId,
       endereco: usuario.endereco,
       perfil: usuario.perfil.nome
     },
@@ -70,9 +73,11 @@ async function obterEntrevistados() {
     select: {
       id: true,
       nome: true,
+      cpf: true,
       email: true,
       telefone: true,
       idade: true,
+      enderecoId: true,
       endereco: true,
       perfil: true
     }
@@ -84,7 +89,7 @@ async function obterEntrevistados() {
 async function obterEntrevistadoPorId(id) {
   const usuario = await prisma.usuario.findUnique({
     where: { id },
-    include: { perfil: true }
+    include: { perfil: true, endereco: true }
   })
 
   if (!usuario) {
@@ -102,15 +107,17 @@ async function obterEntrevistadoPorId(id) {
   return {
     id: usuario.id,
     nome: usuario.nome,
+    cpf: usuario.cpf,
     email: usuario.email,
     telefone: usuario.telefone,
     idade: usuario.idade,
+    enderecoId: usuario.enderecoId,
     endereco: usuario.endereco,
     perfil: usuario.perfil.nome
   }
 }
 
-async function atualizarEntrevistado(id, nome, telefone, idade, endereco) {
+async function atualizarEntrevistado(id, nome, cpf, telefone, idade, enderecoId) {
   const usuario = await prisma.usuario.findUnique({
     where: { id }
   })
@@ -131,19 +138,22 @@ async function atualizarEntrevistado(id, nome, telefone, idade, endereco) {
     where: { id },
     data: {
       nome: nome || usuario.nome,
+      cpf: cpf !== undefined ? cpf : usuario.cpf,
       telefone: telefone !== undefined ? telefone : usuario.telefone,
       idade: idade !== undefined ? idade : usuario.idade,
-      endereco: endereco || usuario.endereco
+      enderecoId: enderecoId !== undefined ? enderecoId : usuario.enderecoId
     },
-    include: { perfil: true }
+    include: { perfil: true, endereco: true }
   })
 
   return {
     id: usuarioAtualizado.id,
     nome: usuarioAtualizado.nome,
+    cpf: usuarioAtualizado.cpf,
     email: usuarioAtualizado.email,
     telefone: usuarioAtualizado.telefone,
     idade: usuarioAtualizado.idade,
+    enderecoId: usuarioAtualizado.enderecoId,
     endereco: usuarioAtualizado.endereco,
     perfil: usuarioAtualizado.perfil.nome
   }
@@ -192,11 +202,70 @@ async function verificarEmailExistente(email) {
   }
 }
 
+async function atualizarUsuario(id, nome, cpf, telefone, idade, enderecoId) {
+  const usuario = await prisma.usuario.findUnique({
+    where: { id }
+  })
+
+  if (!usuario) {
+    throw new Error('Usuário não encontrado')
+  }
+
+  const usuarioAtualizado = await prisma.usuario.update({
+    where: { id },
+    data: {
+      nome: nome || usuario.nome,
+      cpf: cpf !== undefined ? cpf : usuario.cpf,
+      telefone: telefone !== undefined ? telefone : usuario.telefone,
+      idade: idade !== undefined ? idade : usuario.idade,
+      enderecoId: enderecoId !== undefined ? enderecoId : usuario.enderecoId
+    },
+    include: { perfil: true, endereco: true }
+  })
+
+  return {
+    id: usuarioAtualizado.id,
+    nome: usuarioAtualizado.nome,
+    cpf: usuarioAtualizado.cpf,
+    email: usuarioAtualizado.email,
+    telefone: usuarioAtualizado.telefone,
+    idade: usuarioAtualizado.idade,
+    enderecoId: usuarioAtualizado.enderecoId,
+    endereco: usuarioAtualizado.endereco,
+    perfil: usuarioAtualizado.perfil.nome
+  }
+}
+
+async function obterUsuarioPorId(id) {
+  const usuario = await prisma.usuario.findUnique({
+    where: { id },
+    include: { perfil: true, endereco: true }
+  })
+
+  if (!usuario) {
+    throw new Error('Usuário não encontrado')
+  }
+
+  return {
+    id: usuario.id,
+    nome: usuario.nome,
+    cpf: usuario.cpf,
+    email: usuario.email,
+    telefone: usuario.telefone,
+    idade: usuario.idade,
+    enderecoId: usuario.enderecoId,
+    endereco: usuario.endereco,
+    perfil: usuario.perfil.nome
+  }
+}
+
 module.exports = {
   criarEntrevistado,
   obterEntrevistados,
   obterEntrevistadoPorId,
   atualizarEntrevistado,
   deletarEntrevistado,
-  verificarEmailExistente
+  verificarEmailExistente,
+  atualizarUsuario,
+  obterUsuarioPorId
 }

@@ -82,16 +82,29 @@ export async function initializeDatabase() {
     const database = getDb()
 
     const createTableCommands = [
+      `CREATE TABLE IF NOT EXISTS enderecos (
+        id INTEGER PRIMARY KEY,
+        logradouro TEXT,
+        numero TEXT,
+        complemento TEXT,
+        bairro TEXT,
+        cidade TEXT,
+        uf TEXT,
+        cep TEXT,
+        syncStatus TEXT DEFAULT 'synced'
+      )`,
       `CREATE TABLE IF NOT EXISTS usuarios (
         id INTEGER PRIMARY KEY,
         nome TEXT NOT NULL,
+        cpf TEXT UNIQUE,
         email TEXT UNIQUE,
         telefone TEXT,
         idade INTEGER,
-        endereco TEXT,
+        enderecoId INTEGER,
         perfilId INTEGER,
         createdAt TEXT DEFAULT CURRENT_TIMESTAMP,
-        syncStatus TEXT DEFAULT 'pending'
+        syncStatus TEXT DEFAULT 'pending',
+        FOREIGN KEY (enderecoId) REFERENCES enderecos(id)
       )`,
       `CREATE TABLE IF NOT EXISTS questionarios (
         id INTEGER PRIMARY KEY,
@@ -141,9 +154,12 @@ export async function initializeDatabase() {
     }
 
     try {
-      await database.execAsync(`ALTER TABLE usuarios ADD COLUMN telefone TEXT`)
-    } catch (error) {
-    }
+      await database.execAsync(`ALTER TABLE usuarios ADD COLUMN cpf TEXT`)
+    } catch (error) {}
+    
+    try {
+      await database.execAsync(`ALTER TABLE usuarios ADD COLUMN enderecoId INTEGER`)
+    } catch (error) {}
 
     console.log('Todas as tabelas criadas com sucesso!')
 
@@ -164,14 +180,27 @@ export async function initializeDatabase() {
 }
 
 
+export interface Endereco {
+  id: number
+  logradouro?: string
+  numero?: string
+  complemento?: string
+  bairro?: string
+  cidade?: string
+  uf?: string
+  cep?: string
+}
+
 export interface Usuario {
   id: number
   nome: string
+  cpf?: string
   email?: string
   telefone?: string
   idade?: number
-  endereco?: string
+  enderecoId?: number
   perfilId: number
+  endereco?: Endereco
 }
 
 export interface Questao {
@@ -221,15 +250,16 @@ export async function saveUsuarioLocal(usuario: any) {
     await ensureDatabaseInitialized()
     const database = getDb()
     await database.runAsync(
-      `INSERT OR REPLACE INTO usuarios (id, nome, email, telefone, idade, endereco, perfilId, syncStatus)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT OR REPLACE INTO usuarios (id, nome, cpf, email, telefone, idade, enderecoId, perfilId, syncStatus)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         usuario.id,
         usuario.nome,
+        usuario.cpf || null,
         usuario.email || null,
         usuario.telefone || null,
         usuario.idade || null,
-        usuario.endereco || null,
+        usuario.enderecoId || null,
         usuario.perfilId || 3,
         'synced',
       ]
@@ -245,14 +275,15 @@ export async function criarUsuarioLocal(usuario: any) {
     await ensureDatabaseInitialized()
     const database = getDb()
     const result = await database.runAsync(
-      `INSERT INTO usuarios (nome, email, telefone, idade, endereco, perfilId, syncStatus)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO usuarios (nome, cpf, email, telefone, idade, enderecoId, perfilId, syncStatus)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         usuario.nome,
+        usuario.cpf || null,
         usuario.email || null,
         usuario.telefone || null,
         usuario.idade || null,
-        usuario.endereco || null,
+        usuario.enderecoId || null,
         3,
         'pending',
       ]
@@ -273,6 +304,72 @@ export async function listarUsuariosLocal(): Promise<Usuario[]> {
   } catch (error) {
     console.error('Erro ao listar usuários locais:', error)
     return []
+  }
+}
+
+
+export async function saveEnderecoLocal(endereco: any) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    await database.runAsync(
+      `INSERT OR REPLACE INTO enderecos (id, logradouro, numero, complemento, bairro, cidade, uf, cep, syncStatus)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        endereco.id,
+        endereco.logradouro || null,
+        endereco.numero || null,
+        endereco.complemento || null,
+        endereco.bairro || null,
+        endereco.cidade || null,
+        endereco.uf || null,
+        endereco.cep || null,
+        'synced',
+      ]
+    )
+  } catch (error) {
+    console.error('Erro ao salvar endereço:', error)
+    throw error
+  }
+}
+
+export async function criarEnderecoLocal(endereco: Partial<Endereco>) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    const result = await database.runAsync(
+      `INSERT INTO enderecos (logradouro, numero, complemento, bairro, cidade, uf, cep, syncStatus)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        endereco.logradouro || null,
+        endereco.numero || null,
+        endereco.complemento || null,
+        endereco.bairro || null,
+        endereco.cidade || null,
+        endereco.uf || null,
+        endereco.cep || null,
+        'pending',
+      ]
+    )
+    return result.lastInsertRowId
+  } catch (error) {
+    console.error('Erro ao criar endereço:', error)
+    throw error
+  }
+}
+
+export async function obterEnderecoLocal(id: number): Promise<Endereco | null> {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    const rows: any[] = await database.getAllAsync(
+      `SELECT * FROM enderecos WHERE id = ?`,
+      [id]
+    )
+    return rows.length > 0 ? (rows[0] as Endereco) : null
+  } catch (error) {
+    console.error('Erro ao obter endereço:', error)
+    return null
   }
 }
 
