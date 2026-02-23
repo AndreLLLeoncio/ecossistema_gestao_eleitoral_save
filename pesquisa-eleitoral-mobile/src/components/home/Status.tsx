@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { StyleSheet, View, Text } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
+import { useFocusEffect } from 'expo-router'
 import { getSession } from '@/src/stores/session'
 import { listarEntrevistas } from '@/src/services/api'
 
@@ -9,57 +10,44 @@ export function Status({}) {
   const [totalSemana, setTotalSemana] = useState(0)
   const session = getSession()
 
-  useEffect(() => {
-    if (!session) return
+  useFocusEffect(
+    useCallback(() => {
+      if (!session) return
 
-    const carregarEstatisticas = async () => {
+      const carregarEstatisticas = async () => {
       try {
         const hoje = new Date()
         const ano = hoje.getFullYear()
         const mes = hoje.getMonth()
         const dia = hoje.getDate()
         
-        const inicioHoje = new Date(Date.UTC(ano, mes, dia, 0, 0, 0, 0))
-        const fimHoje = new Date(Date.UTC(ano, mes, dia, 23, 59, 59, 999))
+        // Usar hora local
+        const inicioHoje = new Date(ano, mes, dia, 0, 0, 0, 0)
+        const fimHoje = new Date(ano, mes, dia, 23, 59, 59, 999)
+        const inicioSemana = new Date(ano, mes, dia - 6, 0, 0, 0, 0)
 
-        const inicioSemana = new Date(Date.UTC(ano, mes, dia - 6, 0, 0, 0, 0))
-
-        console.log('📊 Status - Buscando estatísticas:', {
+        console.log('Status - Buscando estatísticas:', {
           pesquisadorId: session.user.id,
           inicioHoje: inicioHoje.toISOString(),
           fimHoje: fimHoje.toISOString(),
           inicioSemana: inicioSemana.toISOString(),
         })
 
-        const entrevistasHojeRaw = await listarEntrevistas({
+        const entrevistasHoje = await listarEntrevistas({
           pesquisadorId: session.user.id,
           finalizada: true,
           dataInicio: inicioHoje.toISOString(),
           dataFim: fimHoje.toISOString(),
         })
 
-        const entrevistasHoje = entrevistasHojeRaw.filter(e => {
-          const dataEntrevista = new Date(e.dataInicio)
-          return (
-            dataEntrevista.getUTCFullYear() === ano &&
-            dataEntrevista.getUTCMonth() === mes &&
-            dataEntrevista.getUTCDate() === dia
-          )
-        })
-
-        const entrevistasSemanaRaw = await listarEntrevistas({
+        const entrevistasSemana = await listarEntrevistas({
           pesquisadorId: session.user.id,
           finalizada: true,
           dataInicio: inicioSemana.toISOString(),
           dataFim: fimHoje.toISOString(),
         })
 
-        const entrevistasSemana = entrevistasSemanaRaw.filter(e => {
-          const dataEntrevista = new Date(e.dataInicio)
-          return dataEntrevista >= inicioSemana && dataEntrevista <= fimHoje
-        })
-
-        console.log('📊 Status - Hoje:', entrevistasHoje.length, 'Semana:', entrevistasSemana.length)
+        console.log('Status - Hoje:', entrevistasHoje.length, 'Semana:', entrevistasSemana.length)
 
         setTotalHoje(entrevistasHoje.length)
         setTotalSemana(entrevistasSemana.length)
@@ -70,6 +58,7 @@ export function Status({}) {
 
     carregarEstatisticas()
   }, [session])
+  )
 
   return (
     <View style={styles.main}>

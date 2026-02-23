@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { StyleSheet, View, Text } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
+import { useFocusEffect } from 'expo-router'
 import { getSession } from '@/src/stores/session'
 import { listarEntrevistas } from '@/src/services/api'
 
@@ -9,18 +10,20 @@ export function Meta({}) {
   const [totalHoje, setTotalHoje] = useState(0)
   const session = getSession()
 
-  useEffect(() => {
-    if (!session) return
+  useFocusEffect(
+    useCallback(() => {
+      if (!session) return
 
-    const carregarEntrevistasHoje = async () => {
+      const carregarEntrevistasHoje = async () => {
       try {
         const hoje = new Date()
         const ano = hoje.getFullYear()
         const mes = hoje.getMonth()
         const dia = hoje.getDate()
         
-        const inicioHoje = new Date(Date.UTC(ano, mes, dia, 0, 0, 0, 0))
-        const fimHoje = new Date(Date.UTC(ano, mes, dia, 23, 59, 59, 999))
+        // Usar hora local para buscar o dia completo
+        const inicioHoje = new Date(ano, mes, dia, 0, 0, 0, 0)
+        const fimHoje = new Date(ano, mes, dia, 23, 59, 59, 999)
 
         console.log('Buscando entrevistas do dia:', {
           hoje: hoje.toISOString(),
@@ -37,25 +40,12 @@ export function Meta({}) {
         })
 
         console.log('Entrevistas retornadas:', entrevistas.length)
-        
-        const entrevistasHoje = entrevistas.filter(e => {
-          const dataEntrevista = new Date(e.dataInicio)
-          const mesmaData = (
-            dataEntrevista.getUTCFullYear() === ano &&
-            dataEntrevista.getUTCMonth() === mes &&
-            dataEntrevista.getUTCDate() === dia
-          )
-          return mesmaData
-        })
-
-        console.log('Entrevistas após filtro adicional:', entrevistasHoje.length)
-        console.log('Detalhes:', entrevistasHoje.map(e => ({
+        console.log('Detalhes:', entrevistas.map(e => ({
           id: e.id,
           dataInicio: e.dataInicio,
-          data: new Date(e.dataInicio).toLocaleDateString('pt-BR'),
         })))
 
-        setTotalHoje(entrevistasHoje.length)
+        setTotalHoje(entrevistas.length)
       } catch (error) {
         console.error('Erro ao carregar entrevistas do dia:', error)
       }
@@ -63,6 +53,7 @@ export function Meta({}) {
 
     carregarEntrevistasHoje()
   }, [session])
+  )
 
   const meta = 50
   const percentual = Math.round((totalHoje / meta) * 100)

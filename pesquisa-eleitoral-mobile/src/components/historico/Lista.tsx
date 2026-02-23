@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { View, StyleSheet, Text, ScrollView, ActivityIndicator } from "react-native"
 import Feather from '@expo/vector-icons/Feather'
+import { useFocusEffect } from 'expo-router'
 import type { FiltroHistorico } from './Header'
 import { getSession } from '@/src/stores/session'
 import { listarEntrevistas } from '@/src/services/api'
@@ -24,10 +25,11 @@ export function Lista({ filtro }: ListaProps) {
   const [loading, setLoading] = useState(true)
   const session = getSession()
 
-  useEffect(() => {
-    if (!session) return
+  useFocusEffect(
+    useCallback(() => {
+      if (!session) return
 
-    const carregarEntrevistas = async () => {
+      const carregarEntrevistas = async () => {
       try {
         setLoading(true)
         
@@ -53,6 +55,7 @@ export function Lista({ filtro }: ListaProps) {
 
     carregarEntrevistas()
   }, [session, filtro])
+  )
 
   if (loading) {
     return (

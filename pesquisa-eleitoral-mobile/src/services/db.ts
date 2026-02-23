@@ -645,3 +645,61 @@ export async function marcarTodasRespostasComoSincronizadas(entrevistaId: number
     console.error('Erro ao marcar respostas como sincronizadas:', error)
   }
 }
+
+export async function listarEntrevistasLocais(filtros?: {
+  pesquisadorId?: number
+  usuarioId?: number
+  questionarioId?: number
+  finalizada?: boolean
+  dataInicio?: string
+  dataFim?: string
+}) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+    
+    const conditions: string[] = []
+    const params: any[] = []
+    
+    if (filtros?.pesquisadorId !== undefined) {
+      conditions.push('pesquisadorId = ?')
+      params.push(filtros.pesquisadorId)
+    }
+    
+    if (filtros?.usuarioId !== undefined) {
+      conditions.push('usuarioId = ?')
+      params.push(filtros.usuarioId)
+    }
+    
+    if (filtros?.questionarioId !== undefined) {
+      conditions.push('questionarioId = ?')
+      params.push(filtros.questionarioId)
+    }
+    
+    if (filtros?.finalizada !== undefined) {
+      conditions.push('finalizada = ?')
+      params.push(filtros.finalizada ? 1 : 0)
+    }
+    
+    if (filtros?.dataInicio) {
+      conditions.push('dataInicio >= ?')
+      params.push(filtros.dataInicio)
+    }
+    
+    if (filtros?.dataFim) {
+      conditions.push('dataInicio <= ?')
+      params.push(filtros.dataFim)
+    }
+    
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+    const query = `SELECT * FROM entrevistas ${whereClause}`
+    
+    console.log('Query SQL:', query, params)
+    
+    const entrevistas: any[] = await database.getAllAsync(query, params)
+    return entrevistas as Entrevista[]
+  } catch (error) {
+    console.error('Erro ao listar entrevistas locais:', error)
+    return []
+  }
+}

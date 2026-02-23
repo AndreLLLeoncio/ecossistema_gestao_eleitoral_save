@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { View, StyleSheet, Text, ActivityIndicator } from "react-native"
 import Feather from '@expo/vector-icons/Feather'
+import { useFocusEffect } from 'expo-router'
 import { getSession } from '@/src/stores/session'
 import { listarEntrevistas } from '@/src/services/api'
 
@@ -11,10 +12,11 @@ export function Cards() {
   const [loading, setLoading] = useState(true)
   const session = getSession()
 
-  useEffect(() => {
-    if (!session) return
+  useFocusEffect(
+    useCallback(() => {
+      if (!session) return
 
-    const carregarEstatisticas = async () => {
+      const carregarEstatisticas = async () => {
       try {
         setLoading(true)
         
@@ -37,6 +39,7 @@ export function Cards() {
 
     carregarEstatisticas()
   }, [session])
+  )
 
   if (loading) {
     return (
