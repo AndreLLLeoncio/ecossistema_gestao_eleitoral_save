@@ -4,7 +4,7 @@ import Feather from '@expo/vector-icons/Feather'
 import { useFocusEffect } from 'expo-router'
 import type { FiltroHistorico } from './Header'
 import { getSession } from '@/src/stores/session'
-import { listarEntrevistas } from '@/src/services/api'
+import { listarEntrevistasLocais, obterQuestionarioLocal, obterRespostasPorEntrevistaId, listarUsuariosLocal } from '@/src/services/db'
 
 type ListaProps = {
   filtro: FiltroHistorico
@@ -40,12 +40,35 @@ export function Lista({ filtro }: ListaProps) {
           filtroFinalizada = false
         }
 
-        const data = await listarEntrevistas({
+        const data = await listarEntrevistasLocais({
           pesquisadorId: session.user.id,
           finalizada: filtroFinalizada,
         })
+        // Buscar o questionario completo e respostas para cada entrevista usando função utilitária
 
-        setEntrevistas(data)
+        // Buscar todos os usuários locais para mapear por id
+        const usuarios = await listarUsuariosLocal();
+        const usuarioMap = new Map(usuarios.map(u => [u.id, u]));
+
+        const entrevistasCompletas = await Promise.all(
+          data.map(async (e: any) => {
+            const questionario = e.questionarioId
+              ? await obterQuestionarioLocal(e.questionarioId)
+              : undefined
+            const respostas = await obterRespostasPorEntrevistaId(e.id)
+            // Buscar o usuário pelo usuarioId da entrevista
+            const usuario = usuarioMap.get(e.usuarioId) || { nome: 'Desconhecido' };
+            return {
+              ...e,
+              usuario,
+              questionario: questionario || { titulo: '', questoes: [] },
+              respostas: respostas || [],
+            }
+          })
+        )
+        setEntrevistas(
+          entrevistasCompletas.sort((a, b) => new Date(b.dataInicio).getTime() - new Date(a.dataInicio).getTime())
+        )
       } catch (error) {
         console.error('Erro ao carregar entrevistas:', error)
       } finally {

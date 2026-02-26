@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   content: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '25%',
+    width: '50%',
     paddingHorizontal: 16,
   },
   textContainer: {
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   image: {
-    width: "100%",
+    width: "90%",
     height: 50,
   },
 })

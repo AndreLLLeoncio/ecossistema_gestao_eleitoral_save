@@ -64,27 +64,7 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
     let sincronizados = 0
     let erros = 0
 
-    console.log('\nSincronizando usuários...')
-    for (const usuario of usuarios) {
-      try {
-        await requestFn('/usuarios/entrevistados', {
-          method: 'POST',
-          body: JSON.stringify({
-            nome: usuario.nome,
-            email: usuario.email,
-            telefone: usuario.telefone,
-            idade: usuario.idade,
-            endereco: usuario.endereco,
-          }),
-        })
-        await db.marcarComoSincronizado('usuarios', usuario.id)
-        console.log(`  Usuário ${usuario.id} sincronizado`)
-        sincronizados++
-      } catch (error) {
-        console.error(`  Erro ao sincronizar usuário ${usuario.id}:`, error)
-        erros++
-      }
-    }
+    // Removido: sincronização de usuários com o servidor (modo offline)
 
     console.log('\nSincronizando entrevistas...')
     for (const entrevista of entrevistas) {

@@ -59,7 +59,7 @@ export const styles = StyleSheet.create({
   options: {
     flexDirection: 'row',
     alignContent: 'center',
-    alignItems: 'center',
+    alignItems: 'stretch',
     justifyContent: 'space-between',
   },
   option: {

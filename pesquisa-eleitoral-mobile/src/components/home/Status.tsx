@@ -3,7 +3,7 @@ import { StyleSheet, View, Text } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import { useFocusEffect } from 'expo-router'
 import { getSession } from '@/src/stores/session'
-import { listarEntrevistas } from '@/src/services/api'
+import { listarEntrevistasLocais } from '@/src/services/db'
 
 export function Status({}) {
   const [totalHoje, setTotalHoje] = useState(0)
@@ -33,14 +33,14 @@ export function Status({}) {
           inicioSemana: inicioSemana.toISOString(),
         })
 
-        const entrevistasHoje = await listarEntrevistas({
+        const entrevistasHoje = await listarEntrevistasLocais({
           pesquisadorId: session.user.id,
           finalizada: true,
           dataInicio: inicioHoje.toISOString(),
           dataFim: fimHoje.toISOString(),
         })
 
-        const entrevistasSemana = await listarEntrevistas({
+        const entrevistasSemana = await listarEntrevistasLocais({
           pesquisadorId: session.user.id,
           finalizada: true,
           dataInicio: inicioSemana.toISOString(),
@@ -93,14 +93,14 @@ const styles = StyleSheet.create({
     marginTop: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
+    justifyContent: 'space-between',
+    
   },
   pesquisas: {
     borderWidth: 1,
     borderColor: '#E1E8F0',
     borderRadius: 20,
-    width: '50%',
+    width: '49%',
     height: 230,
     backgroundColor: '#fff',
   },

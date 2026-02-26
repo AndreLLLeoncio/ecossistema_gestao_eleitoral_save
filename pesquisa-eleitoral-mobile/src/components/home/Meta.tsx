@@ -3,7 +3,7 @@ import { StyleSheet, View, Text } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import { useFocusEffect } from 'expo-router'
 import { getSession } from '@/src/stores/session'
-import { listarEntrevistas } from '@/src/services/api'
+import { listarEntrevistasLocais } from '@/src/services/db'
 
 
 export function Meta({}) {
@@ -32,7 +32,7 @@ export function Meta({}) {
           pesquisadorId: session.user.id,
         })
 
-        const entrevistas = await listarEntrevistas({
+        const entrevistas = await listarEntrevistasLocais({
           pesquisadorId: session.user.id,
           finalizada: true,
           dataInicio: inicioHoje.toISOString(),

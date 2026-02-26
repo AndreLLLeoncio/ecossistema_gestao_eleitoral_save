@@ -36,7 +36,6 @@ export { listarQuestionarios } from './questionarios'
 export {
   iniciarEntrevista,
   obterEntrevista,
-  listarEntrevistas,
   finalizarEntrevista,
 } from './entrevistas'
 

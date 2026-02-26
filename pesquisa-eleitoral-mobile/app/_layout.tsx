@@ -7,7 +7,6 @@ import 'react-native-reanimated'
 import { useColorScheme } from '../src/hooks/useColorScheme'
 import * as dbService from '../src/services/db'
 import { useIsOnline, checkIsOnline } from '../src/services/sync'
-import { sincronizar } from '../src/services/api'
 
 export default function RootLayout() {
   const colorScheme = useColorScheme()
@@ -50,29 +49,7 @@ export default function RootLayout() {
       return
     }
 
-    if (autoSyncEmAndamento.current || autoSyncIniciado.current) {
-      return
-    }
-
-    autoSyncIniciado.current = true
-    autoSyncEmAndamento.current = true
-
-    dbService.obterDadosPendentes()
-      .then(({ usuarios, entrevistas, respostas }) => {
-        const totalPendentes = usuarios.length + entrevistas.length + respostas.length
-        if (totalPendentes === 0) {
-          return
-        }
-
-        console.log('Online com pendencias, iniciando sincronizacao automatica...')
-        return sincronizar()
-      })
-      .catch((error) => {
-        console.error('Erro na sincronizacao automatica:', error)
-      })
-      .finally(() => {
-        autoSyncEmAndamento.current = false
-      })
+    // Sincronização automática removida (não usa mais servidor)
   }, [dbReady, isOnline])
 
   if (!dbReady) {

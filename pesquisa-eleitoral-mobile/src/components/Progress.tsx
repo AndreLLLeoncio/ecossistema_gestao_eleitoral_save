@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet, useWindowDimensions } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 
 type Step = {
@@ -32,6 +32,17 @@ const LINE_HEIGHT = 3
 export function Progress({ currentStep, steps = defaultSteps }: ProgressProps) {
 	const safeStep = Math.min(Math.max(currentStep, 1), steps.length)
 	const [stepLayouts, setStepLayouts] = useState<StepLayout[]>([])
+	const { width } = useWindowDimensions()
+
+	const isSmall = width < 500
+
+	const circleSize = isSmall ? 28 : CIRCLE_SIZE
+	const circleRadius = circleSize / 2
+	const paddingX = isSmall ? 16 : PADDING_X
+	const paddingY = isSmall ? 8 : PADDING_Y
+	const iconSize = isSmall ? 16 : 24
+	const fontSize = isSmall ? 10 : 16
+	const circleTextSize = isSmall ? 10 : 13
 
 	const handleSlotLayout = (index: number) => (event: any) => {
 		const { x } = event.nativeEvent.layout
@@ -54,7 +65,7 @@ export function Progress({ currentStep, steps = defaultSteps }: ProgressProps) {
 	}
 
 	return (
-		<View style={styles.container}>
+		<View style={[styles.container, { paddingHorizontal: paddingX, paddingVertical: paddingY }]}>
 			{steps.map((_, index) => {
 				if (index >= steps.length - 1) return null
 				const current = stepLayouts[index]
@@ -64,8 +75,8 @@ export function Progress({ currentStep, steps = defaultSteps }: ProgressProps) {
 				const nextAbsX = next.slotX + next.groupX
 				const startX = currentAbsX + current.groupWidth + 8
 				const endX = nextAbsX - 8
-				const width = endX - startX
-				if (width <= 0) return null
+				const lineWidth = endX - startX
+				if (lineWidth <= 0) return null
 				const isLineActive = safeStep > index + 1
 
 				return (
@@ -73,7 +84,7 @@ export function Progress({ currentStep, steps = defaultSteps }: ProgressProps) {
 						key={`line-${index}`}
 						style={[
 							styles.lineSegment,
-							{ left: startX, width },
+							{ left: startX, width: lineWidth, top: paddingY + circleRadius - LINE_HEIGHT / 2 },
 							isLineActive && styles.lineSegmentActive,
 						]}
 					/>
@@ -97,17 +108,19 @@ export function Progress({ currentStep, steps = defaultSteps }: ProgressProps) {
 							<View
 								style={[
 									styles.circle,
+									{ width: circleSize, height: circleSize, borderRadius: circleRadius },
 									isActive && styles.circleActive,
 									isCompleted && styles.circleCompleted,
 									isCurrent && styles.circleCurrent,
 								]}
 							>
 								{isCompleted ? (
-									<Feather name="check" size={24} color="#FFFFFF" />
+									<Feather name="check" size={iconSize} color="#FFFFFF" />
 								) : (
 									<Text
 										style={[
 											styles.circleText,
+											{ fontSize: circleTextSize },
 											isActive && styles.circleTextActive,
 											isCurrent && styles.circleTextCurrent,
 										]}
@@ -119,6 +132,7 @@ export function Progress({ currentStep, steps = defaultSteps }: ProgressProps) {
 							<Text
 								style={[
 									styles.label,
+									{ fontSize, marginLeft: isSmall ? 4 : 8 },
 									isActive && styles.labelActive,
 									isCurrent && styles.labelCurrent,
 								]}
@@ -135,18 +149,15 @@ export function Progress({ currentStep, steps = defaultSteps }: ProgressProps) {
 
 const styles = StyleSheet.create({
 	container: {
-    width: '100%',
+		width: '100%',
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		paddingHorizontal: PADDING_X,
-		paddingVertical: PADDING_Y,
 		backgroundColor: '#F8F9FB',
 		position: 'relative',
 	},
 	lineSegment: {
 		position: 'absolute',
-		top: PADDING_Y + CIRCLE_RADIUS - LINE_HEIGHT / 2,
 		height: LINE_HEIGHT,
 		backgroundColor: '#E2E8F0',
 		borderRadius: 999,
@@ -173,9 +184,6 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 	},
 	circle: {
-		width: CIRCLE_SIZE,
-		height: CIRCLE_SIZE,
-		borderRadius: CIRCLE_RADIUS,
 		borderWidth: 2,
 		borderColor: '#CBD5E1',
 		alignItems: 'center',
@@ -194,7 +202,6 @@ const styles = StyleSheet.create({
 		backgroundColor: '#00A63E',
 	},
 	circleText: {
-		fontSize: 13,
 		fontWeight: '700',
 		color: '#94A3B8',
 	},
@@ -205,10 +212,8 @@ const styles = StyleSheet.create({
 		color: '#FFFFFF',
 	},
 	label: {
-		marginLeft: 8,
-		fontSize: 16,
-		color: '#94A3B8',
 		fontWeight: '600',
+		color: '#94A3B8',
 		textAlign: 'left',
 		flexShrink: 1,
 	},

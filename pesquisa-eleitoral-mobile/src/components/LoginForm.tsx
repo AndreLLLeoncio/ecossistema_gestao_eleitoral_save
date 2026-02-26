@@ -12,10 +12,13 @@ import {
   View,
   Text,
   Image,
+  ScrollView
 } from 'react-native'
 import { router } from 'expo-router'
 import { ThemedText } from '../../src/components/ThemedText'
 import { loginApi, setAuthToken } from '../../src/services/api'
+import { loginApiLocal } from '../../src/services/api/auth.local'
+import { getIsOnline } from '../../src/services/sync'
 import { setSession } from '../../src/stores/session'
 
 export function LoginForm() {
@@ -35,7 +38,8 @@ export function LoginForm() {
 
     try {
       setLoading(true)
-      const data = await loginApi(email, senha)
+      // Sempre usa login local, ignorando servidor
+      const data = await loginApiLocal(email, senha)
       setSession(data.usuario, data.token)
       setAuthToken(data.token)
       Alert.alert('Sucesso', `Bem-vindo, ${data.usuario.nome}`)
@@ -95,7 +99,7 @@ export function LoginForm() {
       {error ? <ThemedText style={styles.error}>{error}</ThemedText> : null}
 
 
-      <View style={styles.linhaCheckbox}>
+      {/* <View style={styles.linhaCheckbox}>
         <Checkbox
         status={checked ? 'checked' : 'unchecked'}
         color="#166BCA"
@@ -105,7 +109,7 @@ export function LoginForm() {
         />
         <Text style={styles.lembre}>Lembre-se de mim</Text>
         <Text style={styles.esqueceu}>Esqueci minha senha</Text>
-      </View>
+      </View> */}
 
 
       <Pressable style={styles.button} onPress={handleLogin} disabled={loading}>

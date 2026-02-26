@@ -1,3 +1,11 @@
+export async function obterRespostasPorEntrevistaId(entrevistaId: number) {
+  await ensureDatabaseInitialized();
+  const database = getDb();
+  return await database.getAllAsync(
+    `SELECT * FROM respostas WHERE entrevistaId = ?`,
+    [entrevistaId]
+  );
+}
 import * as SQLite from 'expo-sqlite'
 
 function getLocalISOString(): string {

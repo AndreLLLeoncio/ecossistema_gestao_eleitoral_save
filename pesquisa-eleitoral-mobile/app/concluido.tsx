@@ -1,17 +1,20 @@
-import { Pressable, StyleSheet, View, Text } from 'react-native'
+import { Pressable, StyleSheet, View, Text, useWindowDimensions } from 'react-native'
 import { router } from 'expo-router'
 import { Navbar } from '@/src/components/Navbar'
 import Feather from '@expo/vector-icons/Feather';
 
-
 export default function ConcluidoScreen() {
-	return (
-		<View style={styles.screen}>
+  const { width } = useWindowDimensions()
+  const isSmall = width < 500
+  const styles = createStyles(isSmall)
+
+  return (
+    <View style={styles.screen}>
       <Navbar/>
       <View style={styles.main}>
         <View style={styles.content}>
           <View style={styles.icon}>
-            <Feather name="check-circle" size={80} color="#00A53D" />
+            <Feather name="check-circle" size={isSmall ? 55 : 80} color="#00A53D" />
           </View>
           <View style={styles.text}>
             <Text style={styles.text1}>Pesquisa Concluída!</Text>
@@ -22,20 +25,20 @@ export default function ConcluidoScreen() {
               <Text style={styles.primaryButtonText}>Cadastrar Próximo</Text>
             </Pressable>
             <Pressable style={styles.secondaryButton} onPress={() => router.replace('/home')}>
-              <Feather name="home" size={24} color="black" />
+              <Feather name="home" size={isSmall ? 20 : 24} color="black" />
               <Text style={styles.secondaryButtonText}>Voltar ao Início</Text>
             </Pressable>
           </View>
         </View>
       </View>
-		</View>
-	)
+    </View>
+  )
 }
 
-const styles = StyleSheet.create({
-	screen: {
+const createStyles = (isSmall: boolean) => StyleSheet.create({
+  screen: {
     height: '100%',
-	},
+  },
   main: {
     backgroundColor: '#F8F9FB',
     height: '100%',
@@ -43,46 +46,48 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   content: {
-    marginTop: "30%",
-    width: '75%',
+    marginTop: isSmall ? '20%' : '30%',
+    width: isSmall ? '90%' : '75%',
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 20,
     backgroundColor: '#fff',
-    paddingVertical: 20,
+    paddingVertical: isSmall ? 20 : 25,
     borderColor: '#E1E8F0',
   },
   icon: {
-    width: "25%",
-    aspectRatio: 1,
-    backgroundColor: '#DBFBE6',
+    width: isSmall ? 80 : 100,   // tamanho fixo em vez de % para evitar corte
+    height: isSmall ? 80 : 100,
     borderRadius: 999,
     alignSelf: 'center',
-    marginBottom: 20,
+    marginBottom: isSmall ? 14 : 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: {
     alignItems: 'center',
+    paddingHorizontal: isSmall ? 16 : 0,  // evita text2 vazar nas bordas
   },
   text1: {
-    fontSize: 30,
+    fontSize: isSmall ? 22 : 30,
     fontWeight: 'bold',
     color: 'black',
     marginBottom: 8,
+    textAlign: 'center',
   },
   text2: {
     color: '#45556C',
-    fontSize: 20,
+    fontSize: isSmall ? 14 : 20,
+    textAlign: 'center',  // centraliza independente do tamanho
   },
   actions: {
     flexDirection: 'column',
-    gap: 30,
+    gap: isSmall ? 20 : 30,
     alignContent: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 30,
+    marginTop: isSmall ? 20 : 30,
     width: '100%',
   },
   primaryButton: {
@@ -93,13 +98,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 22,
+    paddingVertical: isSmall ? 16 : 22,
     borderRadius: 20,
     width: '80%',
   },
   primaryButtonText: {
     color: '#fff',
-    fontSize: 20,
+    fontSize: isSmall ? 16 : 20,
     fontWeight: '600',
   },
   secondaryButton: {
@@ -111,7 +116,7 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: {
     color: '#314157',
-    fontSize: 16,
+    fontSize: isSmall ? 14 : 16,
     fontWeight: '600',
   },
 })

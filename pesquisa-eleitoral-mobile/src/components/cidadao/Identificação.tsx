@@ -58,7 +58,14 @@ export default function Identificação() {
         setError(null)
         const es = await listarEntrevistados()
         if (!mounted) return
-        setEntrevistados(es)
+        // Garante que email nunca será undefined
+        setEntrevistados(
+          es.map((u: any) => ({
+            id: u.id,
+            nome: u.nome,
+            email: u.email || ''
+          }))
+        )
       } catch (err: any) {
         if (!mounted) return
         setError(err.message)
@@ -148,8 +155,9 @@ export default function Identificação() {
       }
 
       const location = await getCurrentLocation()
+      // Sempre usar o questionário de teste local (id 100)
       const entrevista = await iniciarEntrevista({
-        questionarioId: 4,
+        questionarioId: 100,
         usuarioId,
         pesquisadorId: session.user.id,
         latitude: location?.latitude,

@@ -39,20 +39,7 @@ export async function sincronizar() {
     for (const usuario of usuarios) {
       try {
         console.log(`   Usuário local ${usuario.id} (${usuario.nome})`)
-        const response: any = await request('/usuarios/entrevistados', {
-          method: 'POST',
-          body: JSON.stringify({
-            nome: usuario.nome,
-            email: usuario.email,
-            idade: usuario.idade,
-            endereco: usuario.endereco,
-            perfilId: usuario.perfilId,
-          }),
-        })
-        
-        console.log(`   Criado no servidor com ID ${response.id}`)
-        await dbService.marcarComoSincronizado('usuarios', usuario.id)
-        enviados++
+        // Removido: requisição para /usuarios/entrevistados (modo offline)
       } catch (error: any) {
         console.log(`   Erro: ${error.message}`)
         erros++

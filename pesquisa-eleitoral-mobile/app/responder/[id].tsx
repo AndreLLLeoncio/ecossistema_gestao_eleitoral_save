@@ -17,11 +17,8 @@ import { Progress } from '@/src/components/Progress'
 
 import { ThemedText } from '../../src/components/ThemedText'
 import { ThemedView } from '../../src/components/ThemedView'
-import {
-  obterEntrevista,
-  responderQuestao,
-  finalizarEntrevista,
-} from '../../src/services/api'
+import { obterEntrevista } from '../../src/services/api'
+import { salvarRespostaLocal, finalizarEntrevistaLocal } from '../../src/services/db'
 import { getSession } from '../../src/stores/session'
 
 type Opcao = {
@@ -73,8 +70,22 @@ export default function ResponderScreen() {
     const load = async () => {
       try {
         setError(null)
-        const entrevista = await obterEntrevista(entrevistaId)
+        const entrevistaRaw = await obterEntrevista(entrevistaId)
         if (!mounted) return
+        if (!entrevistaRaw) {
+          setError('Entrevista não encontrada')
+          setEntrevista(null)
+          return
+        }
+        // Garante que questionario sempre existe e tem questoes
+        const entrevista: Entrevista = {
+          id: entrevistaRaw.id,
+          questionario: {
+            id: entrevistaRaw.questionario?.id ?? 100,
+            titulo: entrevistaRaw.questionario?.titulo ?? 'Questionário',
+            questoes: entrevistaRaw.questionario?.questoes ?? [],
+          },
+        }
         setEntrevista(entrevista)
       } catch (err: any) {
         if (!mounted) return
@@ -125,16 +136,16 @@ export default function ResponderScreen() {
       for (const questao of questoes) {
         const resposta = respostas[questao.id]
         if (resposta) {
-          await responderQuestao(
-            entrevistaId,
-            questao.id,
-            resposta.opcaoTexto,
-            resposta.justificativa,
-          )
+          await salvarRespostaLocal({
+            questaoId: questao.id,
+            entrevistaId: entrevistaId,
+            opcaoTexto: resposta.opcaoTexto,
+            justificativa: resposta.justificativa,
+          })
         }
       }
 
-      await finalizarEntrevista(entrevistaId)
+      await finalizarEntrevistaLocal(entrevistaId)
       router.replace('/concluido')
     } catch (err: any) {
       setError(err.message || 'Erro ao finalizar entrevista')
