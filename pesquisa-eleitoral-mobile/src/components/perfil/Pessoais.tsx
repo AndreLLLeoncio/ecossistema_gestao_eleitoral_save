@@ -1,4 +1,4 @@
-import { View, StyleSheet, Text, Pressable, TextInput, Modal, ActivityIndicator, Alert } from "react-native"
+import { View, StyleSheet, Text, Pressable, TextInput, Modal, ActivityIndicator, Alert, ScrollView } from "react-native"
 import { useState, useEffect } from "react"
 import Feather from '@expo/vector-icons/Feather'
 import { getSession, setSession } from "../../stores/session"
@@ -181,51 +181,58 @@ export function Pessoais() {
               </Pressable>
             </View>
 
-            <View style={styles.formContainer}>
-              <View style={styles.inputGroup}>
-                <Text style={styles.label}>Nome Completo</Text>
-                <TextInput
-                  style={styles.input}
-                  value={nome}
-                  onChangeText={setNome}
-                  placeholder="Digite seu nome completo"
-                />
-              </View>
+            <ScrollView
+              style={styles.scrollContainer}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={styles.formContainer}>
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>Nome Completo</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={nome}
+                    onChangeText={setNome}
+                    placeholder="Digite seu nome completo"
+                  />
+                </View>
 
-              <View style={styles.inputGroup}>
-                <Text style={styles.label}>CPF</Text>
-                <TextInput
-                  style={styles.input}
-                  value={cpf}
-                  onChangeText={setCpf}
-                  placeholder="000.000.000-00"
-                  keyboardType="numeric"
-                />
-              </View>
+                <View style={styles.inputRow}>
+                  <View style={[styles.inputGroup, { flex: 1 }]}> 
+                    <Text style={styles.label}>CPF</Text>
+                    <TextInput
+                      style={styles.input}
+                      value={cpf}
+                      onChangeText={setCpf}
+                      placeholder="000.000.000-00"
+                      keyboardType="numeric"
+                    />
+                  </View>
+                  <View style={[styles.inputGroup, { flex: 1 }]}> 
+                    <Text style={styles.label}>Celular</Text>
+                    <TextInput
+                      style={styles.input}
+                      value={telefone}
+                      onChangeText={setTelefone}
+                      placeholder="(00) 00000-0000"
+                      keyboardType="phone-pad"
+                    />
+                  </View>
+                </View>
 
-              <View style={styles.inputGroup}>
-                <Text style={styles.label}>E-mail</Text>
-                <TextInput
-                  style={styles.input}
-                  value={email}
-                  onChangeText={setEmail}
-                  placeholder="seu@email.com"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>E-mail</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={email}
+                    onChangeText={setEmail}
+                    placeholder="seu@email.com"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                  />
+                </View>
               </View>
-
-              <View style={styles.inputGroup}>
-                <Text style={styles.label}>Celular</Text>
-                <TextInput
-                  style={styles.input}
-                  value={telefone}
-                  onChangeText={setTelefone}
-                  placeholder="(00) 00000-0000"
-                  keyboardType="phone-pad"
-                />
-              </View>
-            </View>
+            </ScrollView>
 
             <View style={styles.modalActions}>
               <Pressable 
@@ -260,6 +267,9 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
     width: '100%',
     alignItems: 'center',
+  },
+  scrollContainer: {
+    flexShrink: 1,
   },
   main: {
     width: '90%',
@@ -326,6 +336,10 @@ const styles = StyleSheet.create({
   },
   inputGroup: {
     gap: 8,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    gap: 12,
   },
   label: {
     fontSize: 14,

@@ -17,7 +17,7 @@ export function Navbar() {
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 25,
+    paddingTop: 35,
     paddingBottom: 15,
     paddingLeft: 16,
     backgroundColor: '#166bca',
