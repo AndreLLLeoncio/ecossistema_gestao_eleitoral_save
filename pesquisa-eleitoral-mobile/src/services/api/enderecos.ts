@@ -11,9 +11,10 @@ export async function criarEndereco(payload: {
   uf?: string | null
   cep?: string | null
 }) {
-  // TODO: implementar criação local se necessário
-  // Por enquanto, retorna um id fake
-  return { id: Math.floor(Math.random() * 100000), ...payload }
+  // Cria o endereço no banco local e retorna o objeto persistido
+  const db = await import('../db')
+  const id = await db.criarEnderecoLocal(payload)
+  return { id, ...payload }
 }
 
 // Atualização de endereço apenas localmente (stub/offline)
@@ -26,7 +27,8 @@ export async function atualizarEndereco(id: number, payload: {
   uf?: string | null
   cep?: string | null
 }) {
-  // TODO: implementar atualização local se necessário
-  // Por enquanto, não faz nada (offline)
+  // Atualiza o endereço no banco local
+  const db = await import('../db')
+  await db.saveEnderecoLocal({ id, ...payload })
   return { id, ...payload }
 }

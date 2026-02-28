@@ -48,14 +48,34 @@ export async function atualizarEntrevistado(id: number, payload: {
   idade?: number | null
   enderecoId?: number | null
 }) {
-  // TODO: implementar atualização local se necessário
-  // Por enquanto, não faz nada (offline)
-  return { id, ...payload }
+  // Atualiza o usuário localmente no SQLite
+  const usuarios = await listarUsuariosLocal();
+  const usuario = usuarios.find(u => u.id === id);
+  if (!usuario) return { id, ...payload };
+  const usuarioAtualizado = {
+    ...usuario,
+    ...payload,
+  };
+  // Salva o usuário atualizado no banco local
+  await dbService.saveUsuarioLocal(usuarioAtualizado);
+  return usuarioAtualizado;
 }
 
 // Busca de usuário apenas localmente (stub/offline)
-export async function obterUsuario(id: number) {
-  // TODO: implementar busca local se necessário
-  // Por enquanto, retorna null/offline
-  return null
+
+import type { Usuario } from "../db"
+import { listarUsuariosLocal, obterEnderecoLocal } from "../db"
+
+// Busca de usuário apenas localmente (stub/offline)
+export async function obterUsuario(id: number): Promise<Usuario | null> {
+  const usuarios = await listarUsuariosLocal();
+  const usuario = usuarios.find(u => u.id === id);
+  if (!usuario) return null;
+  if (usuario.enderecoId) {
+    const endereco = await obterEnderecoLocal(usuario.enderecoId);
+    usuario.endereco = endereco === null ? undefined : endereco;
+  } else {
+    usuario.endereco = undefined;
+  }
+  return usuario;
 }

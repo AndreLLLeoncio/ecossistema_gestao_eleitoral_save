@@ -2,47 +2,72 @@ import { View, StyleSheet, Text, Pressable, TextInput, Modal, ActivityIndicator,
 import { useState, useEffect } from "react"
 import Feather from '@expo/vector-icons/Feather'
 import { getSession, setSession } from "../../stores/session"
+import type { SessionUser } from "../../stores/session"
 import { atualizarEntrevistado, obterUsuario } from "../../services/api"
+import { saveUsuarioLocal } from "../../services/db"
 
 export function Pessoais() {
-  const session = getSession()
+  const [session, setSessionState] = useState<{ user: SessionUser; token: string } | null>(null)
   const [editMode, setEditMode] = useState(false)
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
-  
-  const [nome, setNome] = useState(session?.user?.nome || '')
-  const [cpf, setCpf] = useState(session?.user?.cpf || '')
-  const [email, setEmail] = useState(session?.user?.email || '')
-  const [telefone, setTelefone] = useState(session?.user?.telefone || '')
+
+  const [nome, setNome] = useState('')
+  const [cpf, setCpf] = useState('')
+  const [email, setEmail] = useState('')
+  const [telefone, setTelefone] = useState('')
 
   useEffect(() => {
     const carregarDados = async () => {
-      if (!session?.user?.id) return
-      
+      const sess = await getSession()
+      if (!sess?.user?.id) {
+        setLoading(false)
+        return
+      }
+      setSessionState(sess)
       try {
-        const usuario = await obterUsuario(session.user.id)
+        const usuario = await obterUsuario(sess.user.id)
+        if (!usuario) {
+          setLoading(false)
+          return
+        }
         setNome(usuario.nome || '')
         setCpf(usuario.cpf || '')
         setEmail(usuario.email || '')
         setTelefone(usuario.telefone || '')
-        
-        setSession(
+
+        await setSession(
           {
-            ...session.user,
-            cpf: usuario.cpf,
-            telefone: usuario.telefone,
+            ...sess.user,
+            nome: usuario.nome || '',
+            cpf: usuario.cpf || undefined,
+            telefone: usuario.telefone || undefined,
             enderecoId: usuario.enderecoId,
             endereco: usuario.endereco
           },
-          session.token
+          sess.token
         )
+        setSessionState({
+          user: {
+            ...sess.user,
+            nome: usuario.nome || '',
+            cpf: usuario.cpf || undefined,
+            telefone: usuario.telefone || undefined,
+            enderecoId: usuario.enderecoId,
+            endereco: usuario.endereco
+          },
+          token: sess.token
+        })
       } catch (error) {
-        console.log('Erro ao carregar dados do usuário:', error)
+        if (error instanceof Error) {
+          console.log('Erro ao carregar dados do usuário:', error.message)
+        } else {
+          console.log('Erro ao carregar dados do usuário:', error)
+        }
       } finally {
         setLoading(false)
       }
     }
-
     carregarDados()
   }, [])
 
@@ -51,32 +76,55 @@ export function Pessoais() {
     try {
       if (!session?.user?.id) {
         Alert.alert('Erro', 'Usuário não identificado')
+        setSaving(false)
         return
       }
 
       const response = await atualizarEntrevistado(session.user.id, {
         nome,
-        cpf: cpf || null,
-        telefone: telefone || null,
+        cpf: cpf || undefined,
+        telefone: telefone || undefined,
       })
 
-      setSession(
+      // Salva o usuário atualizado no SQLite local
+      await saveUsuarioLocal({
+        ...session.user,
+        nome: response.nome || '',
+        cpf: response.cpf || undefined,
+        telefone: response.telefone || undefined,
+      })
+
+      await setSession(
         {
           ...session.user,
-          nome: response.nome,
-          cpf: response.cpf,
-          telefone: response.telefone,
+          nome: response.nome || '',
+          cpf: response.cpf || undefined,
+          telefone: response.telefone || undefined,
         },
         session.token
       )
+      // Recarrega a sessão do AsyncStorage para garantir persistência
+      const sessReloaded = await getSession()
+      setSessionState(sessReloaded)
 
-      Alert.alert('Sucesso', 'Dados atualizados com sucesso!')
       setEditMode(false)
-    } catch (error: any) {
-      Alert.alert('Erro', error.message || 'Erro ao atualizar dados')
+    } catch (error) {
+      if (error instanceof Error) {
+        Alert.alert('Erro', error.message)
+      } else {
+        Alert.alert('Erro', 'Erro ao atualizar dados')
+      }
     } finally {
       setSaving(false)
     }
+  }
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#166BCA" />
+      </View>
+    )
   }
 
   return (

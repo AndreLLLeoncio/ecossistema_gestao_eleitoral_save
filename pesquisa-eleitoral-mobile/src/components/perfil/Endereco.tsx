@@ -1,15 +1,19 @@
-import { View, StyleSheet, Text, Pressable, TextInput, Modal, ActivityIndicator, Alert } from "react-native"
+import { View, StyleSheet, Text, Pressable, TextInput, Modal, ActivityIndicator, Alert, ScrollView } from "react-native"
 import { useState, useEffect } from "react"
 import Feather from '@expo/vector-icons/Feather'
 import { getSession, setSession } from "../../stores/session"
+import type { SessionUser } from "../../stores/session"
+import { saveUsuarioLocal } from "../../services/db"
 import { criarEndereco, atualizarEndereco, atualizarEntrevistado, obterUsuario } from "../../services/api"
 
+
 export function Endereco() {
-  const session = getSession()
+
+  const [session, setSessionState] = useState<{ user: SessionUser; token: string } | null>(null)
   const [editMode, setEditMode] = useState(false)
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
-  
+
   const [logradouro, setLogradouro] = useState('')
   const [numero, setNumero] = useState('')
   const [complemento, setComplemento] = useState('')
@@ -20,12 +24,15 @@ export function Endereco() {
 
   useEffect(() => {
     const carregarDados = async () => {
-      if (!session?.user?.id) return
-      
+      const sess = await getSession()
+      if (!sess?.user?.id) {
+        setLoading(false)
+        return
+      }
+      setSessionState(sess)
       try {
-        const usuario = await obterUsuario(session.user.id)
-        
-        if (usuario.endereco) {
+        const usuario = await obterUsuario(sess.user.id)
+        if (usuario?.endereco) {
           setLogradouro(usuario.endereco.logradouro || '')
           setNumero(usuario.endereco.numero || '')
           setComplemento(usuario.endereco.complemento || '')
@@ -33,23 +40,34 @@ export function Endereco() {
           setCidade(usuario.endereco.cidade || '')
           setUf(usuario.endereco.uf || '')
           setCep(usuario.endereco.cep || '')
-          
-          setSession(
+
+          await setSession(
             {
-              ...session.user,
+              ...sess.user,
               enderecoId: usuario.enderecoId,
               endereco: usuario.endereco
             },
-            session.token
+            sess.token
           )
+          setSessionState({
+            user: {
+              ...sess.user,
+              enderecoId: usuario.enderecoId,
+              endereco: usuario.endereco
+            },
+            token: sess.token
+          })
         }
       } catch (error) {
-        console.log('Erro ao carregar dados do endereço:', error)
+        if (error instanceof Error) {
+          console.log('Erro ao carregar dados do endereço:', error.message)
+        } else {
+          console.log('Erro ao carregar dados do endereço:', error)
+        }
       } finally {
         setLoading(false)
       }
     }
-
     carregarDados()
   }, [])
 
@@ -58,6 +76,7 @@ export function Endereco() {
     try {
       if (!session?.user?.id) {
         Alert.alert('Erro', 'Usuário não identificado')
+        setSaving(false)
         return
       }
 
@@ -76,37 +95,81 @@ export function Endereco() {
 
       if (enderecoId) {
         enderecoAtualizado = await atualizarEndereco(enderecoId, enderecoData)
+        // Sempre atualiza o usuario com o enderecoId após editar
+        await atualizarEntrevistado(session.user.id, {
+          enderecoId: enderecoId
+        })
       } else {
         const novoEndereco = await criarEndereco(enderecoData)
         enderecoId = novoEndereco.id
         enderecoAtualizado = novoEndereco
-        
         await atualizarEntrevistado(session.user.id, {
           enderecoId: enderecoId
         })
       }
 
-      setLogradouro(enderecoAtualizado.logradouro || '')
-      setNumero(enderecoAtualizado.numero || '')
-      setComplemento(enderecoAtualizado.complemento || '')
-      setBairro(enderecoAtualizado.bairro || '')
-      setCidade(enderecoAtualizado.cidade || '')
-      setUf(enderecoAtualizado.uf || '')
-      setCep(enderecoAtualizado.cep || '')
 
-      setSession(
+      // Normaliza campos do endereço para string | undefined
+      const enderecoNormalizado = {
+        ...enderecoAtualizado,
+        logradouro: enderecoAtualizado.logradouro || undefined,
+        numero: enderecoAtualizado.numero || undefined,
+        complemento: enderecoAtualizado.complemento || undefined,
+        bairro: enderecoAtualizado.bairro || undefined,
+        cidade: enderecoAtualizado.cidade || undefined,
+        uf: enderecoAtualizado.uf || undefined,
+        cep: enderecoAtualizado.cep || undefined,
+      }
+
+
+      // Após salvar, recarrega o usuário/endereço do banco local para garantir que o dado exibido é o persistido
+      const usuarioAtualizado = await obterUsuario(session.user.id)
+      if (usuarioAtualizado) {
+        setSessionState((prev) => prev ? {
+          ...prev,
+          user: {
+            ...prev.user,
+            enderecoId: usuarioAtualizado.enderecoId,
+            endereco: usuarioAtualizado.endereco
+          }
+        } : prev)
+        if (usuarioAtualizado.endereco) {
+          setLogradouro(usuarioAtualizado.endereco.logradouro || '')
+          setNumero(usuarioAtualizado.endereco.numero || '')
+          setComplemento(usuarioAtualizado.endereco.complemento || '')
+          setBairro(usuarioAtualizado.endereco.bairro || '')
+          setCidade(usuarioAtualizado.endereco.cidade || '')
+          setUf(usuarioAtualizado.endereco.uf || '')
+          setCep(usuarioAtualizado.endereco.cep || '')
+        }
+      }
+
+      // Salva o usuário atualizado no SQLite local (garante que enderecoId é persistido)
+      await saveUsuarioLocal({
+        ...session.user,
+        enderecoId: enderecoId,
+        endereco: enderecoNormalizado
+      })
+
+      await setSession(
         {
           ...session.user,
           enderecoId: enderecoId,
-          endereco: enderecoAtualizado
+          endereco: enderecoNormalizado
         },
         session.token
       )
+      // Recarrega a sessão do AsyncStorage para garantir persistência
+      const sessReloaded = await getSession()
+      setSessionState(sessReloaded)
 
-      Alert.alert('Sucesso', 'Endereço atualizado com sucesso!')
       setEditMode(false)
-    } catch (error: any) {
-      Alert.alert('Erro', error.message || 'Erro ao atualizar endereço')
+    } catch (error) {
+      if (error instanceof Error) {
+        Alert.alert('Erro', error.message)
+      } else {
+        Alert.alert('Erro', 'Erro ao atualizar endereço')
+      }
     } finally {
       setSaving(false)
     }
@@ -171,96 +234,102 @@ export function Endereco() {
               </Pressable>
             </View>
 
-            <View style={styles.formContainer}>
-              <View style={styles.inputGroup}>
-                <Text style={styles.label}>CEP</Text>
-                <TextInput
-                  style={styles.input}
-                  value={cep}
-                  onChangeText={setCep}
-                  placeholder="00000-000"
-                  keyboardType="numeric"
-                />
-              </View>
-
-              <View style={styles.inputRow}>
-                <View style={[styles.inputGroup, { flex: 3 }]}>
-                  <Text style={styles.label}>Logradouro</Text>
+            <ScrollView
+              style={styles.scrollContainer}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={styles.formContainer}>
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>CEP</Text>
                   <TextInput
                     style={styles.input}
-                    value={logradouro}
-                    onChangeText={setLogradouro}
-                    placeholder="Rua, Avenida..."
-                  />
-                </View>
-
-                <View style={[styles.inputGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Número</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={numero}
-                    onChangeText={setNumero}
-                    placeholder="123"
+                    value={cep}
+                    onChangeText={setCep}
+                    placeholder="00000-000"
                     keyboardType="numeric"
                   />
                 </View>
-              </View>
 
-              <View style={styles.inputGroup}>
-                <Text style={styles.label}>Complemento</Text>
-                <TextInput
-                  style={styles.input}
-                  value={complemento}
-                  onChangeText={setComplemento}
-                  placeholder="Apto, Bloco, etc (opcional)"
-                />
-              </View>
+                <View style={styles.inputRow}>
+                  <View style={[styles.inputGroup, { flex: 3 }]}>
+                    <Text style={styles.label}>Logradouro</Text>
+                    <TextInput
+                      style={styles.input}
+                      value={logradouro}
+                      onChangeText={setLogradouro}
+                      placeholder="Rua, Avenida..."
+                    />
+                  </View>
 
-              <View style={styles.inputGroup}>
-                <Text style={styles.label}>Bairro</Text>
-                <TextInput
-                  style={styles.input}
-                  value={bairro}
-                  onChangeText={setBairro}
-                  placeholder="Nome do bairro"
-                />
-              </View>
+                  <View style={[styles.inputGroup, { flex: 1 }]}>
+                    <Text style={styles.label}>Número</Text>
+                    <TextInput
+                      style={styles.input}
+                      value={numero}
+                      onChangeText={setNumero}
+                      placeholder="123"
+                      keyboardType="numeric"
+                    />
+                  </View>
+                </View>
 
-              <View style={styles.inputRow}>
-                <View style={[styles.inputGroup, { flex: 3 }]}>
-                  <Text style={styles.label}>Cidade</Text>
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>Complemento</Text>
                   <TextInput
                     style={styles.input}
-                    value={cidade}
-                    onChangeText={setCidade}
-                    placeholder="Nome da cidade"
+                    value={complemento}
+                    onChangeText={setComplemento}
+                    placeholder="Apto, Bloco, etc (opcional)"
                   />
                 </View>
 
-                <View style={[styles.inputGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>UF</Text>
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>Bairro</Text>
                   <TextInput
                     style={styles.input}
-                    value={uf}
-                    onChangeText={setUf}
-                    placeholder="MT"
-                    maxLength={2}
-                    autoCapitalize="characters"
+                    value={bairro}
+                    onChangeText={setBairro}
+                    placeholder="Nome do bairro"
                   />
                 </View>
+
+                <View style={styles.inputRow}>
+                  <View style={[styles.inputGroup, { flex: 3 }]}>
+                    <Text style={styles.label}>Cidade</Text>
+                    <TextInput
+                      style={styles.input}
+                      value={cidade}
+                      onChangeText={setCidade}
+                      placeholder="Nome da cidade"
+                    />
+                  </View>
+
+                  <View style={[styles.inputGroup, { flex: 1 }]}>
+                    <Text style={styles.label}>UF</Text>
+                    <TextInput
+                      style={styles.input}
+                      value={uf}
+                      onChangeText={setUf}
+                      placeholder="MT"
+                      maxLength={2}
+                      autoCapitalize="characters"
+                    />
+                  </View>
+                </View>
               </View>
-            </View>
+            </ScrollView>
 
             <View style={styles.modalActions}>
-              <Pressable 
-                style={[styles.button, styles.buttonCancel]} 
+              <Pressable
+                style={[styles.button, styles.buttonCancel]}
                 onPress={() => setEditMode(false)}
                 disabled={saving}
               >
                 <Text style={styles.buttonTextCancel}>Cancelar</Text>
               </Pressable>
-              <Pressable 
-                style={[styles.button, styles.buttonSave]} 
+              <Pressable
+                style={[styles.button, styles.buttonSave]}
                 onPress={handleSave}
                 disabled={saving}
               >
@@ -285,6 +354,9 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
   },
+  scrollContainer: {
+  flexShrink: 1,
+},
   main: {
     width: '90%',
     paddingVertical: 25,

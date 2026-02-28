@@ -191,7 +191,7 @@ export default function ResponderScreen() {
   const progresso = Math.round(((currentQuestionIndex + 1) / questoes.length) * 100)
 
   return (
-    <View style={[styles.screen, { paddingBottom: insets.bottom }]}>
+    <View style={[styles.screen, { paddingBottom: insets.bottom }]}> 
       <Stack.Screen options={{ headerShown: false }} />
       <Navbar />
       <Progress currentStep={2} />
@@ -285,7 +285,11 @@ export default function ResponderScreen() {
                 )}
               </Pressable>
             ) : (
-              <Pressable style={styles.buttonPrimary} onPress={handleProxima}>
+              <Pressable
+                style={[styles.buttonPrimary, !respostaAtual.opcaoTexto && styles.buttonDisabled]}
+                onPress={handleProxima}
+                disabled={!respostaAtual.opcaoTexto}
+              >
                 <ThemedText style={styles.buttonText}>Próxima</ThemedText>
                 <Feather name="arrow-right" size={20} color="#fff" />
               </Pressable>
