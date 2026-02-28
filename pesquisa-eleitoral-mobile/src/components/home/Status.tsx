@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { StyleSheet, View, Text } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import { useFocusEffect } from 'expo-router'
@@ -8,56 +8,62 @@ import { listarEntrevistasLocais } from '@/src/services/db'
 export function Status({}) {
   const [totalHoje, setTotalHoje] = useState(0)
   const [totalSemana, setTotalSemana] = useState(0)
-  const session = getSession()
+  const [session, setSession] = useState<any>(null)
+
+  useEffect(() => {
+    (async () => {
+      const sess = await getSession()
+      setSession(sess)
+    })()
+  }, [])
 
   useFocusEffect(
     useCallback(() => {
       if (!session) return
 
       const carregarEstatisticas = async () => {
-      try {
-        const hoje = new Date()
-        const ano = hoje.getFullYear()
-        const mes = hoje.getMonth()
-        const dia = hoje.getDate()
-        
-        // Usar hora local
-        const inicioHoje = new Date(ano, mes, dia, 0, 0, 0, 0)
-        const fimHoje = new Date(ano, mes, dia, 23, 59, 59, 999)
-        const inicioSemana = new Date(ano, mes, dia - 6, 0, 0, 0, 0)
+        try {
+          const hoje = new Date()
+          const ano = hoje.getFullYear()
+          const mes = hoje.getMonth()
+          const dia = hoje.getDate()
+          
+          // Usar hora local
+          const inicioHoje = new Date(ano, mes, dia, 0, 0, 0, 0)
+          const fimHoje = new Date(ano, mes, dia, 23, 59, 59, 999)
+          const inicioSemana = new Date(ano, mes, dia - 6, 0, 0, 0, 0)
 
-        console.log('Status - Buscando estatísticas:', {
-          pesquisadorId: session.user.id,
-          inicioHoje: inicioHoje.toISOString(),
-          fimHoje: fimHoje.toISOString(),
-          inicioSemana: inicioSemana.toISOString(),
-        })
+          console.log('Status - Buscando estatísticas:', {
+            pesquisadorId: session.user.id,
+            inicioHoje: inicioHoje.toISOString(),
+            fimHoje: fimHoje.toISOString(),
+            inicioSemana: inicioSemana.toISOString(),
+          })
 
-        const entrevistasHoje = await listarEntrevistasLocais({
-          pesquisadorId: session.user.id,
-          finalizada: true,
-          dataInicio: inicioHoje.toISOString(),
-          dataFim: fimHoje.toISOString(),
-        })
+          const entrevistasHoje = await listarEntrevistasLocais({
+            pesquisadorId: session.user.id,
+            finalizada: true,
+            dataInicio: inicioHoje.toISOString(),
+            dataFim: fimHoje.toISOString(),
+          })
 
-        const entrevistasSemana = await listarEntrevistasLocais({
-          pesquisadorId: session.user.id,
-          finalizada: true,
-          dataInicio: inicioSemana.toISOString(),
-          dataFim: fimHoje.toISOString(),
-        })
+          const entrevistasSemana = await listarEntrevistasLocais({
+            pesquisadorId: session.user.id,
+            finalizada: true,
+            dataInicio: inicioSemana.toISOString(),
+            dataFim: fimHoje.toISOString(),
+          })
 
-        console.log('Status - Hoje:', entrevistasHoje.length, 'Semana:', entrevistasSemana.length)
+          console.log('Status - Hoje:', entrevistasHoje.length, 'Semana:', entrevistasSemana.length)
 
-        setTotalHoje(entrevistasHoje.length)
-        setTotalSemana(entrevistasSemana.length)
-      } catch (error) {
-        console.error('Erro ao carregar estatísticas:', error)
+          setTotalHoje(entrevistasHoje.length)
+          setTotalSemana(entrevistasSemana.length)
+        } catch (error) {
+          console.error('Erro ao carregar estatísticas:', error)
+        }
       }
-    }
-
-    carregarEstatisticas()
-  }, [session])
+      carregarEstatisticas()
+    }, [session])
   )
 
   return (

@@ -49,7 +49,8 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 20,
+    paddingTop: 20,
+    paddingBottom: 80,
   },
   container: {
     flexDirection: 'row',

@@ -39,7 +39,7 @@ export function Progress({ currentStep, steps = defaultSteps }: ProgressProps) {
 	const circleSize = isSmall ? 28 : CIRCLE_SIZE
 	const circleRadius = circleSize / 2
 	const paddingX = isSmall ? 16 : PADDING_X
-	const paddingY = isSmall ? 8 : PADDING_Y
+	const paddingY = isSmall ? 20 : PADDING_Y
 	const iconSize = isSmall ? 16 : 24
 	const fontSize = isSmall ? 10 : 16
 	const circleTextSize = isSmall ? 10 : 13
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		backgroundColor: '#F8F9FB',
+		backgroundColor: '#FFFFFF',
 		position: 'relative',
 	},
 	lineSegment: {

@@ -55,13 +55,13 @@ const styles = StyleSheet.create({
   },
   buttons: {
     flexDirection: 'row',
-    width: '100%',
+    width: '90%',
     gap: 8,
   },
   button: {
     alignItems: 'center',
     paddingVertical: 15,
-    paddingHorizontal: 30,
+    paddingHorizontal: 20,
     borderRadius: 8,
     backgroundColor: '#F1F5F9',
   },

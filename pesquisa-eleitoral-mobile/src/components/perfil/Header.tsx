@@ -6,10 +6,10 @@ export function Header() {
     <View style={styles.full}>
       <View style={styles.foto}></View>
       <Text style={styles.nome}>Admin</Text>
-      <View style={styles.endereco}>
+      {/* <View style={styles.endereco}>
         <Feather name="map-pin" size={20} color="#F6339A" />
         <Text style={styles.enderecoTexto}>Morador do Centro</Text>
-      </View>
+      </View> */}
     </View>
   )
 }

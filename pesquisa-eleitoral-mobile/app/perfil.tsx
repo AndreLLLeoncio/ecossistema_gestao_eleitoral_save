@@ -12,7 +12,7 @@ export default function Perfil() {
       <Navbar />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <Header />
-        <Dados />
+        {/* <Dados /> */}
         <Main />
         <Sair />
       </ScrollView>

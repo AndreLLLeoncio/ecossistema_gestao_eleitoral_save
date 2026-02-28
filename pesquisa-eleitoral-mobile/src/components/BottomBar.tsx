@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react'
 import { StyleSheet, View, Text, Pressable } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { usePathname, useRouter } from 'expo-router'
 import Feather from '@expo/vector-icons/Feather'
 
@@ -16,11 +17,13 @@ const items: Array<{
 ]
 
 export function BottomBar() {
+
   const router = useRouter()
   const pathname = usePathname()
+  const insets = useSafeAreaInsets()
 
   return (
-    <View style={styles.fixed}>
+    <View style={[styles.fixed, { paddingBottom: insets.bottom }]}> 
       <View style={styles.main}>
         {items.map((item) => {
           const isActive = pathname === item.route
@@ -56,7 +59,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'transparent',
+    backgroundColor: '#ffffff',
     zIndex: 100,
   },
   main: {

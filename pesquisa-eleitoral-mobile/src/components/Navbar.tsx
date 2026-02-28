@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   image: {
-    width: "90%",
+    width: "50%",
     height: 50,
   },
 })

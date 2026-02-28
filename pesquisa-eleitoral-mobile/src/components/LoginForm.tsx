@@ -40,7 +40,7 @@ export function LoginForm() {
       setLoading(true)
       // Sempre usa login local, ignorando servidor
       const data = await loginApiLocal(email, senha)
-      setSession(data.usuario, data.token)
+      await setSession(data.usuario, data.token)
       setAuthToken(data.token)
       Alert.alert('Sucesso', `Bem-vindo, ${data.usuario.nome}`)
       router.replace('/home')
@@ -119,7 +119,7 @@ export function LoginForm() {
           <ThemedText style={styles.buttonText}>Entrar</ThemedText>
         )}
       </Pressable>
-      <Pressable style={styles.button} onPress={handleLogin} disabled={loading}>
+      {/* <Pressable style={styles.button} onPress={handleLogin} disabled={loading}>
         {loading ? (
           <ActivityIndicator color="#fff" />
         ) : (
@@ -131,7 +131,7 @@ export function LoginForm() {
             <ThemedText style={styles.buttonText}>Entrar com o Google</ThemedText>
           </View>
         )}
-      </Pressable>
+      </Pressable> */}
       </View>
     </View>
   );
@@ -190,6 +190,7 @@ const styles = StyleSheet.create({
     height: 60,
     width: '100%',
     fontSize: 16,
+    color: '#000', // Garante que os pontinhos fiquem pretos
   },
   eyeIcon: {
     position: 'absolute',

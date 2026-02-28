@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { StyleSheet, View, Text } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import { useFocusEffect } from 'expo-router'
@@ -8,51 +8,57 @@ import { listarEntrevistasLocais } from '@/src/services/db'
 
 export function Meta({}) {
   const [totalHoje, setTotalHoje] = useState(0)
-  const session = getSession()
+  const [session, setSession] = useState<any>(null)
+
+  useEffect(() => {
+    (async () => {
+      const sess = await getSession()
+      setSession(sess)
+    })()
+  }, [])
 
   useFocusEffect(
     useCallback(() => {
       if (!session) return
 
       const carregarEntrevistasHoje = async () => {
-      try {
-        const hoje = new Date()
-        const ano = hoje.getFullYear()
-        const mes = hoje.getMonth()
-        const dia = hoje.getDate()
-        
-        // Usar hora local para buscar o dia completo
-        const inicioHoje = new Date(ano, mes, dia, 0, 0, 0, 0)
-        const fimHoje = new Date(ano, mes, dia, 23, 59, 59, 999)
+        try {
+          const hoje = new Date()
+          const ano = hoje.getFullYear()
+          const mes = hoje.getMonth()
+          const dia = hoje.getDate()
+          
+          // Usar hora local para buscar o dia completo
+          const inicioHoje = new Date(ano, mes, dia, 0, 0, 0, 0)
+          const fimHoje = new Date(ano, mes, dia, 23, 59, 59, 999)
 
-        console.log('Buscando entrevistas do dia:', {
-          hoje: hoje.toISOString(),
-          inicioHoje: inicioHoje.toISOString(),
-          fimHoje: fimHoje.toISOString(),
-          pesquisadorId: session.user.id,
-        })
+          console.log('Buscando entrevistas do dia:', {
+            hoje: hoje.toISOString(),
+            inicioHoje: inicioHoje.toISOString(),
+            fimHoje: fimHoje.toISOString(),
+            pesquisadorId: session.user.id,
+          })
 
-        const entrevistas = await listarEntrevistasLocais({
-          pesquisadorId: session.user.id,
-          finalizada: true,
-          dataInicio: inicioHoje.toISOString(),
-          dataFim: fimHoje.toISOString(),
-        })
+          const entrevistas = await listarEntrevistasLocais({
+            pesquisadorId: session.user.id,
+            finalizada: true,
+            dataInicio: inicioHoje.toISOString(),
+            dataFim: fimHoje.toISOString(),
+          })
 
-        console.log('Entrevistas retornadas:', entrevistas.length)
-        console.log('Detalhes:', entrevistas.map(e => ({
-          id: e.id,
-          dataInicio: e.dataInicio,
-        })))
+          console.log('Entrevistas retornadas:', entrevistas.length)
+          console.log('Detalhes:', entrevistas.map(e => ({
+            id: e.id,
+            dataInicio: e.dataInicio,
+          })))
 
-        setTotalHoje(entrevistas.length)
-      } catch (error) {
-        console.error('Erro ao carregar entrevistas do dia:', error)
+          setTotalHoje(entrevistas.length)
+        } catch (error) {
+          console.error('Erro ao carregar entrevistas do dia:', error)
+        }
       }
-    }
-
-    carregarEntrevistasHoje()
-  }, [session])
+      carregarEntrevistasHoje()
+    }, [session])
   )
 
   const meta = 50

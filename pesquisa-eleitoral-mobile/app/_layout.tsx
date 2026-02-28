@@ -3,10 +3,11 @@ import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useRef, useState } from 'react'
 import 'react-native-reanimated'
-
 import { useColorScheme } from '../src/hooks/useColorScheme'
 import * as dbService from '../src/services/db'
 import { useIsOnline, checkIsOnline } from '../src/services/sync'
+import * as NavigationBar from 'expo-navigation-bar'
+
 
 export default function RootLayout() {
   const colorScheme = useColorScheme()
@@ -16,6 +17,12 @@ export default function RootLayout() {
   const autoSyncEmAndamento = useRef(false)
 
   useEffect(() => {
+    async function setupNavigationBar() {
+      await NavigationBar.setVisibilityAsync('visible')
+      await NavigationBar.setBackgroundColorAsync('#FFFFFF')
+      await NavigationBar.setButtonStyleAsync('dark')
+    }
+    setupNavigationBar()
     console.log('\n========================================')
     console.log('APP INICIANDO - Configurando banco de dados')
     console.log('========================================\n')
@@ -71,7 +78,7 @@ export default function RootLayout() {
         <Stack.Screen name="responder/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="concluido" options={{ headerShown: false }} />
       </Stack>
-      <StatusBar style="auto" />
+      <StatusBar style="dark" backgroundColor="#FFFFFF" translucent={false} />
     </ThemeProvider>
   )
 }

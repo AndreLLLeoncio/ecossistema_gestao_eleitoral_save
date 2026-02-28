@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { View, StyleSheet, Text, ActivityIndicator, useWindowDimensions } from "react-native"
 import Feather from '@expo/vector-icons/Feather'
 import { useFocusEffect } from 'expo-router'
@@ -10,9 +10,16 @@ export function Cards() {
   const [finalizados, setFinalizados] = useState(0)
   const [pendentes, setPendentes] = useState(0)
   const [loading, setLoading] = useState(true)
-  const session = getSession()
+  const [session, setSession] = useState<any>(null)
   const { width } = useWindowDimensions()
 
+
+  useEffect(() => {
+    (async () => {
+      const sess = await getSession()
+      setSession(sess)
+    })()
+  }, [])
 
   const isSmall = width < 500
   const styles = createStyles(isSmall)

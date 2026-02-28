@@ -121,7 +121,7 @@ export function Main() {
 
           <View style={styles.separator} />
 
-          <View style={styles.card}>
+          {/* <View style={styles.card}>
             <View style={styles.icon}><Feather name="shield" size={30} color="#166BCA" /></View>
             <View style={styles.textContainer}>
               <Text style={styles.text1}>Privacidade e LGPD</Text>
@@ -146,7 +146,7 @@ export function Main() {
             <Pressable style={styles.expand} onPress={() => setExpanded(expanded === 4 ? 0 : 4)}>
               <AnimatedChevron expanded={expanded === 4} />
             </Pressable>
-          </View>
+          </View> */}
           <AnimatedSection expanded={expanded === 4}>
             <Notificacao />
           </AnimatedSection>
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   icon: {
-    width: '10%',
+    width: '15%',
     aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',

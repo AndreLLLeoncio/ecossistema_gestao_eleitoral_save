@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
-  FlatList,
   Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
   View,
-  Alert,
   Text,
+  KeyboardAvoidingView,
+  Platform,     
 } from 'react-native'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { Navbar } from '@/src/components/Navbar'
 import Feather from '@expo/vector-icons/Feather';
 import { Progress } from '@/src/components/Progress'
-
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ThemedText } from '../../src/components/ThemedText'
 import { ThemedView } from '../../src/components/ThemedView'
 import { obterEntrevista } from '../../src/services/api'
@@ -48,11 +48,12 @@ type RespostaState = {
   }
 }
 
+
 export default function ResponderScreen() {
-  const session = getSession()
+  const [session, setSession] = useState<any | undefined>(undefined)
   const params = useLocalSearchParams<{ id?: string }>()
   const entrevistaId = params.id ? parseInt(params.id, 10) : null
-
+  const insets = useSafeAreaInsets()
   const [entrevista, setEntrevista] = useState<Entrevista | null>(null)
   const [respostas, setRespostas] = useState<RespostaState>({})
   const [loading, setLoading] = useState(true)
@@ -61,10 +62,21 @@ export default function ResponderScreen() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
 
   useEffect(() => {
-    if (!session || !entrevistaId) {
+    let mounted = true;
+    (async () => {
+      const sess = await getSession()
+      if (!mounted) return;
+      setSession((prev: any | undefined) => (prev === undefined ? (sess ?? null) : prev))
+    })()
+    return () => { mounted = false }
+  }, [])
+
+  useEffect(() => {
+    if (session === null || !entrevistaId) {
       router.replace('/cidadao')
       return
     }
+    if (session === undefined) return
 
     let mounted = true
     const load = async () => {
@@ -74,7 +86,6 @@ export default function ResponderScreen() {
         if (!mounted) return
         if (!entrevistaRaw) {
           setError('Entrevista não encontrada')
-          setEntrevista(null)
           return
         }
         // Garante que questionario sempre existe e tem questoes
@@ -154,7 +165,7 @@ export default function ResponderScreen() {
     }
   }
 
-  if (!session || !entrevistaId) return null
+  if (session === undefined || !entrevistaId) return null
   if (loading) {
     return (
       <ThemedView style={styles.screen}>
@@ -180,34 +191,41 @@ export default function ResponderScreen() {
   const progresso = Math.round(((currentQuestionIndex + 1) / questoes.length) * 100)
 
   return (
-    <ThemedView style={styles.screen}>
+    <View style={[styles.screen, { paddingBottom: insets.bottom }]}>
       <Stack.Screen options={{ headerShown: false }} />
-
       <Navbar />
       <Progress currentStep={2} />
       <View style={styles.header}>
-        <ThemedText type="title">{entrevista.questionario.titulo}</ThemedText>
+        <Text>{entrevista.questionario.titulo}</Text>
         <View style={styles.progressRow}>
-          <ThemedText style={styles.progressText}>
+          <Text style={styles.progressText}>
             Questão {currentQuestionIndex + 1} de {questoes.length}
-          </ThemedText>
-          <ThemedText style={styles.progressPercent}>{progresso}% concluído</ThemedText>
+          </Text>
+          <Text style={styles.progressPercent}>{progresso}% concluído</Text>
         </View>
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: `${progresso}%` }]} />
         </View>
       </View>
 
-      {error && <ThemedText style={styles.error}>{error}</ThemedText>}
+      {error && <Text style={styles.error}>{error}</Text>}
 
-      <View style={styles.content}>
+      <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
+    >
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 20 }}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.questionCard}>
-          <ThemedText type="defaultSemiBold" style={styles.questionText}>
+          <Text style={styles.questionText}>
             {questaoAtual.enunciado}
-          </ThemedText>
+          </Text>
 
           {/* {questaoAtual.justificativa && (
-            <ThemedText style={styles.justificativa}>{questaoAtual.justificativa}</ThemedText>
+            <Text style={styles.justificativa}>{questaoAtual.justificativa}</Text>
           )} */}
 
           <View style={styles.opcoesContainer}>
@@ -219,13 +237,13 @@ export default function ResponderScreen() {
                   style={[styles.opcao, selecionada && styles.opcaoSelecionada]}
                   onPress={() => handleResponder(questaoAtual.id, opcao.texto)}>
                   <View style={[styles.radio, selecionada && styles.radioSelecionado]} />
-                  <ThemedText
+                  <Text
                     style={[
                       styles.opcaoText,
                       selecionada && styles.opcaoTextoSelecionado,
                     ]}>
                     {opcao.texto}
-                  </ThemedText>
+                  </Text>
                 </Pressable>
               )
             })}
@@ -274,19 +292,22 @@ export default function ResponderScreen() {
             )}
           </View>
         </View>
-      </View>
-    </ThemedView>
+      </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    gap: 12,
+    backgroundColor: '#F8F9FB',
   },
   header: {
     gap: 4,
     paddingHorizontal: 20,
+    backgroundColor: '#fff',
+    paddingBottom: 20,
   },
   progressRow: {
     flexDirection: 'row',
@@ -323,6 +344,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     paddingVertical: 12,
+    paddingBottom: 40,
   },
   questionCard: {
     backgroundColor: '#F8F9FB',

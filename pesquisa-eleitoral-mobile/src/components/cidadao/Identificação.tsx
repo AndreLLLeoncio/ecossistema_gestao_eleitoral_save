@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
+  ScrollView,
   Text,
   TextInput,
   View,
 } from 'react-native'
-import { router, useFocusEffect } from 'expo-router'
+import { router } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ThemedText } from '../ThemedText'
 import { ThemedView } from '../ThemedView'
@@ -23,8 +27,19 @@ import { styles } from './Identificação.styles'
 import Tipo, { Opcao } from './Tipo'
 
 export default function Identificação() {
-  const session = getSession()
+  const scrollRef = useRef<ScrollView>(null)
+  const emailY = useRef(0)
+  const telefoneY = useRef(0)
+  const nomeY = useRef(0)
+  const insets = useSafeAreaInsets()
+  const scrollToField = (y: number) => {
+  setTimeout(() => {
+    scrollRef.current?.scrollTo({ y: y - 100, animated: true })
+  }, 300)
+}
 
+  const [session, setSession] = useState<any | undefined>(undefined)
+  const [sessionLoading, setSessionLoading] = useState(true)
   const [opcao, setOpcao] = useState<Opcao>('anonimo')
   const [entrevistados, setEntrevistados] = useState<Array<{ id: number; nome: string; email: string }>>([])
   const [selecionadoId, setSelecionadoId] = useState<number | null>(null)
@@ -39,15 +54,32 @@ export default function Identificação() {
   const [emailJaExiste, setEmailJaExiste] = useState(false)
   const [usuarioExistente, setUsuarioExistente] = useState<any>(null)
 
-  useEffect(() => {
-    if (!session) {
-      router.replace('/login')
-      return
-    }
-  }, [session])
+  const scrollToBottom = () => {
+    setTimeout(() => {
+      scrollRef.current?.scrollToEnd({ animated: true })
+    }, 300)
+  }
 
   useEffect(() => {
-    if (!session) {
+    let mounted = true;
+    (async () => {
+      const sess = await getSession()
+      if (!mounted) return;
+      setSession((prev: any | undefined) => (prev === undefined ? (sess ?? null) : prev))
+      setSessionLoading(false)
+    })()
+    return () => { mounted = false }
+  }, [])
+
+  useEffect(() => {
+    if (!sessionLoading && session === null) {
+      router.replace('/login')
+    }
+  }, [session, sessionLoading])
+
+  useEffect(() => {
+    if (sessionLoading) return;
+    if (session === null) {
       router.replace('/login')
       return
     }
@@ -58,7 +90,6 @@ export default function Identificação() {
         setError(null)
         const es = await listarEntrevistados()
         if (!mounted) return
-        // Garante que email nunca será undefined
         setEntrevistados(
           es.map((u: any) => ({
             id: u.id,
@@ -104,7 +135,8 @@ export default function Identificação() {
   }, [novoEmail, opcao])
 
   const handleConfirmar = async () => {
-    if (!session) {
+    if (sessionLoading) return;
+    if (session === null) {
       router.replace('/login')
       return
     }
@@ -155,7 +187,6 @@ export default function Identificação() {
       }
 
       const location = await getCurrentLocation()
-      // Sempre usar o questionário de teste local (id 100)
       const entrevista = await iniciarEntrevista({
         questionarioId: 100,
         usuarioId,
@@ -172,94 +203,121 @@ export default function Identificação() {
     }
   }
 
-  if (!session) return null
+  if (session === undefined) {
+    return (
+      <ThemedView style={styles.main}>
+        <ActivityIndicator size="large" color="#0a7ea4" />
+      </ThemedView>
+    )
+  }
+  if (session === null) return null
 
   return (
     <ThemedView style={styles.main}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
+      >
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 20 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          {loading && <ActivityIndicator size="large" color="#0a7ea4" />}
+          {error ? <ThemedText style={styles.error}>{error}</ThemedText> : null}
 
-      {loading && <ActivityIndicator size="large" color="#0a7ea4" />}
-      {error ? <ThemedText style={styles.error}>{error}</ThemedText> : null}
+          {!loading && (
+            <View style={styles.card}>
+              <Tipo opcao={opcao} onChange={setOpcao} />
 
-      {!loading && (
-        <View style={styles.card}>
-          <Tipo opcao={opcao} onChange={setOpcao} />
+              {opcao === 'novo' && (
+                <View style={styles.section}>
+                  <View style={styles.fieldLabelRow}>
+                    <ThemedText style={styles.fieldLabel}>Nome completo</ThemedText>
+                    <Text style={styles.fieldRequired}>*</Text>
+                  </View>
+                  <TextInput
+                    placeholder="Digite o nome completo"
+                    value={novoNome}
+                    onChangeText={setNovoNome}
+                    style={styles.input}
+                    onLayout={(e) => { nomeY.current = e.nativeEvent.layout.y }}
+                    onFocus={() => scrollToField(nomeY.current)}
+                  />
 
-          {opcao === 'novo' && (
-            <View style={styles.section}>
-              <View style={styles.fieldLabelRow}>
-                <ThemedText style={styles.fieldLabel}>Nome completo</ThemedText>
-                <Text style={styles.fieldRequired}>*</Text>
-              </View>
-              <TextInput
-                placeholder="Digite o nome completo"
-                value={novoNome}
-                onChangeText={setNovoNome}
-                style={styles.input}
-              />
-              <View style={styles.fieldLabelRow}>
-                <ThemedText style={styles.fieldLabel}>Telefone</ThemedText>
-                <Text style={styles.fieldRequired}>*</Text>
-              </View>
-              <TextInput
-                placeholder="(11) 98765-4321"
-                value={novoTelefone}
-                onChangeText={setNovoTelefone}
-                keyboardType="phone-pad"
-                style={styles.input}
-              />
-              <View style={styles.fieldLabelRow}>
-                <ThemedText style={styles.fieldLabel}>Email</ThemedText>
-                <Text style={styles.fieldRequired}>*</Text>
-              </View>
-              <TextInput
-                placeholder="email@exemplo.com"
-                value={novoEmail}
-                onChangeText={setNovoEmail}
-                autoCapitalize="none"
-                keyboardType="email-address"
-                style={[
-                  styles.input,
-                  emailJaExiste && styles.inputError
-                ]}
-              />
-              {verificandoEmail && (
-                <View style={styles.emailVerificacao}>
-                  <ActivityIndicator size="small" color="#166BCA" />
-                  <Text style={styles.emailVerificacaoTexto}>Verificando email...</Text>
+                  <View style={styles.fieldLabelRow}>
+                    <ThemedText style={styles.fieldLabel}>Telefone</ThemedText>
+                    <Text style={styles.fieldRequired}>*</Text>
+                  </View>
+                  <TextInput
+                    placeholder="(11) 98765-4321"
+                    value={novoTelefone}
+                    onChangeText={setNovoTelefone}
+                    keyboardType="phone-pad"
+                    style={styles.input}
+                    onLayout={(e) => { telefoneY.current = e.nativeEvent.layout.y }}
+                    onFocus={() => scrollToField(telefoneY.current)}
+                  />
+
+                  <View style={styles.fieldLabelRow}>
+                    <ThemedText style={styles.fieldLabel}>Email</ThemedText>
+                    <Text style={styles.fieldRequired}>*</Text>
+                  </View>
+                  <TextInput
+                    placeholder="email@exemplo.com"
+                    value={novoEmail}
+                    onChangeText={setNovoEmail}
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                    style={[styles.input, emailJaExiste && styles.inputError]}
+                    onLayout={(e) => { emailY.current = e.nativeEvent.layout.y }}
+                    onFocus={() => scrollToField(emailY.current)}
+                  />
+
+                  {verificandoEmail && (
+                    <View style={styles.emailVerificacao}>
+                      <ActivityIndicator size="small" color="#166BCA" />
+                      <Text style={styles.emailVerificacaoTexto}>Verificando email...</Text>
+                    </View>
+                  )}
+                  {!verificandoEmail && emailJaExiste && usuarioExistente && (
+                    <View style={styles.emailExistente}>
+                      <Feather name="alert-circle" size={18} color="#dc2626" />
+                      <Text style={styles.emailExistenteTexto}>
+                        Email já cadastrado para {usuarioExistente.nome}
+                      </Text>
+                    </View>
+                  )}
+                  {!verificandoEmail && novoEmail.length > 3 && !emailJaExiste && (
+                    <View style={styles.emailDisponivel}>
+                      <Feather name="check-circle" size={18} color="#16a34a" />
+                      <Text style={styles.emailDisponivelTexto}>Email disponível</Text>
+                    </View>
+                  )}
                 </View>
               )}
-              {!verificandoEmail && emailJaExiste && usuarioExistente && (
-                <View style={styles.emailExistente}>
-                  <Feather name="alert-circle" size={18} color="#dc2626" />
-                  <Text style={styles.emailExistenteTexto}>
-                    Email já cadastrado para {usuarioExistente.nome}
-                  </Text>
+
+              {opcao === 'anonimo' && (
+                <View style={styles.sectionAnonimo}>
+                  <Feather name="user-x" size={50} color="#99A1AF" />
+                  <Text style={styles.anonimoText1}>Modo anônimo selecionado</Text>
+                  <Text style={styles.anonimoText2}>Nenhum dado pessoal será coletado</Text>
                 </View>
               )}
-              {!verificandoEmail && novoEmail.length > 3 && !emailJaExiste && (
-                <View style={styles.emailDisponivel}>
-                  <Feather name="check-circle" size={18} color="#16a34a" />
-                  <Text style={styles.emailDisponivelTexto}>Email disponível</Text>
-                </View>
-              )}
+
+              <Pressable style={styles.button} onPress={handleConfirmar} disabled={saving}>
+                {saving ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <ThemedText style={styles.buttonText}>Iniciar Entrevista</ThemedText>
+                )}
+                <Feather name="arrow-right" size={24} color="#fff" />
+              </Pressable>
             </View>
           )}
-
-          {opcao === 'anonimo' && (
-            <View style={styles.sectionAnonimo}>
-              <Feather name="user-x" size={50} color="#99A1AF" />
-              <Text style={styles.anonimoText1}>Modo anônimo selecionado</Text>
-              <Text style={styles.anonimoText2}>Nenhum dado pessoal será coletado</Text>
-            </View>
-          )}
-
-          <Pressable style={styles.button} onPress={handleConfirmar} disabled={saving}>
-            {saving ? <ActivityIndicator color="#fff" /> : <ThemedText style={styles.buttonText}>Iniciar Entrevista</ThemedText>}
-            <Feather name="arrow-right" size={24} color="#fff" />
-          </Pressable>
-        </View>
-      )}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ThemedView>
   )
 }
-
