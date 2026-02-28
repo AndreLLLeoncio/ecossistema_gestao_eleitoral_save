@@ -41,31 +41,26 @@ export function LoginForm() {
       setLoading(true)
       // Sempre usa login local, ignorando servidor
       const data = await loginApiLocal(email, senha)
-      // Buscar profileImage diretamente do AsyncStorage, se existir
+      // Buscar profileImage separada por userId
       let profileImage: string | undefined = undefined;
       try {
-        const sessionStr = await AsyncStorage.getItem('session');
-        if (sessionStr) {
-          const session = JSON.parse(sessionStr);
-          // Checa se existe a propriedade profileImage antes de acessar
-          if (session?.user && typeof session.user === 'object' && 'profileImage' in session.user) {
-            profileImage = (session.user as { profileImage?: string }).profileImage;
-          }
+        if (data.usuario?.id) {
+          const img = await AsyncStorage.getItem(`profileImage_${data.usuario.id}`);
+          profileImage = img === null ? undefined : img;
         }
       } catch (e) {
-        console.log('[LoginForm] Erro ao buscar session do AsyncStorage:', e);
+        console.log('[LoginForm] Erro ao buscar profileImage separada:', e);
       }
       console.log('[LoginForm] Dados do login:', data.usuario);
       // Usa optional chaining e type assertion para evitar erro de tipo
       const usuarioProfileImage = (data.usuario as { profileImage?: string })?.profileImage;
-      console.log('[LoginForm] profileImage do AsyncStorage:', profileImage, '| profileImage do login:', usuarioProfileImage);
+      console.log('[LoginForm] profileImage separada:', profileImage, '| profileImage do login:', usuarioProfileImage);
       await setSession(
         { ...data.usuario, profileImage: profileImage ?? usuarioProfileImage ?? undefined },
         data.token
       );
       console.log('[LoginForm] Sessão salva com:', { ...data.usuario, profileImage: profileImage ?? usuarioProfileImage ?? undefined }, data.token);
       setAuthToken(data.token)
-      Alert.alert('Sucesso', `Bem-vindo, ${data.usuario.nome}`)
       router.replace('/home')
     } catch (err: any) {
       setError(err.message || 'Falha no login')

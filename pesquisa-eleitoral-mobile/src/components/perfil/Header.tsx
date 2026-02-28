@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, StyleSheet, Text, Pressable, Image, Alert } from "react-native"
 import * as FileSystem from 'expo-file-system'
 import * as ImagePicker from 'expo-image-picker'
@@ -45,14 +46,20 @@ const handlePickImage = async () => {
       // No Android a URI vem como content:// então precisa copiar assim
       await RNFS.copyFile(originalUri, destPath)
 
-      if (userId) {
-        await atualizarEntrevistado(userId, { profileImage: `file://${destPath}` })
-        const sess = await getSession()
-        await setSession({ ...sess.user, profileImage: `file://${destPath}` }, sess.token)
-        setProfileImage(`file://${destPath}`)
-      } else {
-        Alert.alert('Erro', 'Usuário não encontrado')
-      }
+            if (userId) {
+              await atualizarEntrevistado(userId, { profileImage: `file://${destPath}` })
+              // Salva a imagem de perfil separadamente
+              try {
+                await AsyncStorage.setItem(`profileImage_${userId}`, `file://${destPath}`);
+              } catch (e) {
+                console.log('Erro ao salvar profileImage separado:', e);
+              }
+              const sess = await getSession()
+              await setSession({ ...sess.user, profileImage: `file://${destPath}` }, sess.token)
+              setProfileImage(`file://${destPath}`)
+            } else {
+              Alert.alert('Erro', 'Usuário não encontrado')
+            }
 
     } catch (e) {
       Alert.alert('Erro ao salvar imagem', String(e))
