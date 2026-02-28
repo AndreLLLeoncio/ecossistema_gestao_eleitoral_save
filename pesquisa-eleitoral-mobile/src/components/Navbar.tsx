@@ -1,10 +1,17 @@
-import { StyleSheet, View, Image } from 'react-native'
+import { StyleSheet, View, Image, useWindowDimensions } from 'react-native'
 
 export function Navbar() {
+  const { width } = useWindowDimensions()
+  const isSmall = width < 500
+
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <Image source={require('../../assets/logo.png')} style={styles.image} resizeMode="contain" />
+        <Image
+          source={require('../../assets/logo.png')}
+          style={[styles.image, isSmall && styles.imageSmall]}
+          resizeMode="contain"
+        />
       </View>
     </View>
   )
@@ -24,20 +31,15 @@ const styles = StyleSheet.create({
   content: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '50%',
+    width: '70%',
     paddingHorizontal: 16,
   },
-  textContainer: {
-    flexDirection: 'column',
-    gap: 1,
-  },
-  text: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '700',
-  },
   image: {
-    width: "50%",
+    width: '50%',
     height: 50,
+  },
+  imageSmall: {
+    width: '80%',
+    height: 40,
   },
 })

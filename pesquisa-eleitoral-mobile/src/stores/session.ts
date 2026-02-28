@@ -7,6 +7,7 @@ export type SessionUser = {
   perfil: string
   cpf?: string
   telefone?: string
+  profileImage?: string  // adicione isso
   enderecoId?: number
   endereco?: {
     id: number
@@ -23,13 +24,15 @@ export type SessionUser = {
 let currentSession: { user: SessionUser; token: string } | null = null
 
 export async function setSession(user: SessionUser, token: string) {
-  currentSession = { user, token }
+  const profileImage = user.profileImage || currentSession?.user?.profileImage
+  const userComImagem = { ...user, profileImage }
+  
+  currentSession = { user: userComImagem, token }
   try {
-    console.log('Salvando sessão:', { user, token })
-    await AsyncStorage.setItem('session', JSON.stringify({ user, token }))
+    console.log('Salvando sessão:', { user: userComImagem, token })
+    await AsyncStorage.setItem('session', JSON.stringify({ user: userComImagem, token }))
     console.log('Sessão salva com sucesso!')
   } catch (e) {
-    // erro ao salvar sessão
     console.log('Erro ao salvar sessão:', e)
   }
 }

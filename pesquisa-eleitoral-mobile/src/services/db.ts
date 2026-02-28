@@ -110,6 +110,7 @@ export async function initializeDatabase() {
         idade INTEGER,
         enderecoId INTEGER,
         perfilId INTEGER,
+        profileImage TEXT,
         createdAt TEXT DEFAULT CURRENT_TIMESTAMP,
         syncStatus TEXT DEFAULT 'pending',
         FOREIGN KEY (enderecoId) REFERENCES enderecos(id)
@@ -161,13 +162,10 @@ export async function initializeDatabase() {
       await database.execAsync(sql)
     }
 
-    try {
-      await database.execAsync(`ALTER TABLE usuarios ADD COLUMN cpf TEXT`)
-    } catch (error) {}
-    
-    try {
-      await database.execAsync(`ALTER TABLE usuarios ADD COLUMN enderecoId INTEGER`)
-    } catch (error) {}
+    // Migrações para campos novos
+    try { await database.execAsync(`ALTER TABLE usuarios ADD COLUMN cpf TEXT`) } catch (error) {}
+    try { await database.execAsync(`ALTER TABLE usuarios ADD COLUMN enderecoId INTEGER`) } catch (error) {}
+    try { await database.execAsync(`ALTER TABLE usuarios ADD COLUMN profileImage TEXT`) } catch (error) {}
 
     console.log('Todas as tabelas criadas com sucesso!')
 
@@ -208,6 +206,7 @@ export interface Usuario {
   idade?: number
   enderecoId?: number
   perfilId: number
+  profileImage?: string // url ou base64
   endereco?: Endereco
 }
 

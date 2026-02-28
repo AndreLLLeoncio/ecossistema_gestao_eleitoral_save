@@ -1,23 +1,36 @@
-import { StyleSheet, View, Text } from 'react-native'
+import { StyleSheet, View, Text, Image } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import { useIsOnline } from '../../services/sync'
 import { getSession } from '../../stores/session'
+import { useEffect, useState } from 'react'
 
 
 export function Nav({}) {
   const isOnline = useIsOnline()
-  const session = getSession()
+  const [session, setSessionState] = useState<any>(null)
+  const [profileImage, setProfileImage] = useState<string | undefined>(undefined)
+  useEffect(() => {
+    (async () => {
+      const sess = await getSession()
+      setSessionState(sess)
+      setProfileImage(sess?.user?.profileImage)
+    })()
+  }, [])
 
   return (
     <View style={styles.nav}>
       <View style={styles.perfil}>
-        {/* <View style={styles.perfilFoto}></View> */}
+        {/* Foto de perfil do usuário */}
+        <View style={styles.perfilFoto}>
+          {profileImage ? (
+            <Image source={{ uri: profileImage }} style={{ width: 50, height: 50, borderRadius: 300 }} />
+          ) : null}
+        </View>
         <View style={styles.perfilTexto}>
           <Text style={styles.perfilNome}>Olá, {session?.user?.nome || 'Usuário'}</Text>
           <Text style={styles.perfilBemVindo}>Bem-vindo de volta!</Text>
         </View>
       </View>
-      
       <View style={[styles.sincronia, isOnline ? styles.sincroniaOnline : styles.sincroniaOffline]}>
         <Feather name="cloud" size={24} color={isOnline ? '#00A53D' : '#d32f2f'} />
         <Text style={[styles.sincroniaTexto, isOnline ? styles.textOnline : styles.textOffline]}>

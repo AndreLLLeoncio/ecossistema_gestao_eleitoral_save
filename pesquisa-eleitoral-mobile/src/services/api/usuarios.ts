@@ -47,6 +47,7 @@ export async function atualizarEntrevistado(id: number, payload: {
   telefone?: string | null
   idade?: number | null
   enderecoId?: number | null
+  profileImage?: string | null
 }) {
   // Atualiza o usuário localmente no SQLite
   const usuarios = await listarUsuariosLocal();

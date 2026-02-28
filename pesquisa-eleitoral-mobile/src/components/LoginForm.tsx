@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as React from 'react';
 import { useState } from 'react'
 import { Checkbox } from 'react-native-paper';
@@ -19,7 +20,7 @@ import { ThemedText } from '../../src/components/ThemedText'
 import { loginApi, setAuthToken } from '../../src/services/api'
 import { loginApiLocal } from '../../src/services/api/auth.local'
 import { getIsOnline } from '../../src/services/sync'
-import { setSession } from '../../src/stores/session'
+import { setSession, getSession } from '../../src/stores/session'
 
 export function LoginForm() {
 
@@ -40,7 +41,29 @@ export function LoginForm() {
       setLoading(true)
       // Sempre usa login local, ignorando servidor
       const data = await loginApiLocal(email, senha)
-      await setSession(data.usuario, data.token)
+      // Buscar profileImage diretamente do AsyncStorage, se existir
+      let profileImage: string | undefined = undefined;
+      try {
+        const sessionStr = await AsyncStorage.getItem('session');
+        if (sessionStr) {
+          const session = JSON.parse(sessionStr);
+          // Checa se existe a propriedade profileImage antes de acessar
+          if (session?.user && typeof session.user === 'object' && 'profileImage' in session.user) {
+            profileImage = (session.user as { profileImage?: string }).profileImage;
+          }
+        }
+      } catch (e) {
+        console.log('[LoginForm] Erro ao buscar session do AsyncStorage:', e);
+      }
+      console.log('[LoginForm] Dados do login:', data.usuario);
+      // Usa optional chaining e type assertion para evitar erro de tipo
+      const usuarioProfileImage = (data.usuario as { profileImage?: string })?.profileImage;
+      console.log('[LoginForm] profileImage do AsyncStorage:', profileImage, '| profileImage do login:', usuarioProfileImage);
+      await setSession(
+        { ...data.usuario, profileImage: profileImage ?? usuarioProfileImage ?? undefined },
+        data.token
+      );
+      console.log('[LoginForm] Sessão salva com:', { ...data.usuario, profileImage: profileImage ?? usuarioProfileImage ?? undefined }, data.token);
       setAuthToken(data.token)
       Alert.alert('Sucesso', `Bem-vindo, ${data.usuario.nome}`)
       router.replace('/home')
