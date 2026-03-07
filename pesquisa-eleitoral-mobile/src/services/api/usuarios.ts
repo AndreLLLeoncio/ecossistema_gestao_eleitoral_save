@@ -3,12 +3,10 @@ import * as dbService from '../db'
 import { getIsOnline } from '../sync'
 
 export async function listarEntrevistados() {
-  // Sempre usar apenas o banco local
   return await dbService.listarUsuariosLocal()
 }
 
 export async function verificarEmailExistente(email: string): Promise<{ existe: boolean; usuario?: any }> {
-  // Sempre verificar apenas no banco local
   const usuarios = await dbService.listarUsuariosLocal()
   const usuario = usuarios.find(u => u.email && u.email.toLowerCase() === email.toLowerCase())
   return usuario ? { existe: true, usuario } : { existe: false }
@@ -22,7 +20,6 @@ export async function criarEntrevistado(payload: {
   idade?: number | null
   enderecoId?: number | null
 }) {
-  // Sempre criar apenas no banco local
   const userId = await dbService.criarUsuarioLocal(payload)
   return {
     usuario: {
@@ -39,8 +36,6 @@ export async function criarEntrevistado(payload: {
   }
 }
 
-
-// Atualização de usuário apenas localmente (stub/offline)
 export async function atualizarEntrevistado(id: number, payload: {
   nome?: string
   cpf?: string | null
@@ -49,7 +44,6 @@ export async function atualizarEntrevistado(id: number, payload: {
   enderecoId?: number | null
   profileImage?: string | null
 }) {
-  // Atualiza o usuário localmente no SQLite
   const usuarios = await listarUsuariosLocal();
   const usuario = usuarios.find(u => u.id === id);
   if (!usuario) return { id, ...payload };
@@ -57,17 +51,14 @@ export async function atualizarEntrevistado(id: number, payload: {
     ...usuario,
     ...payload,
   };
-  // Salva o usuário atualizado no banco local
   await dbService.saveUsuarioLocal(usuarioAtualizado);
   return usuarioAtualizado;
 }
 
-// Busca de usuário apenas localmente (stub/offline)
 
 import type { Usuario } from "../db"
 import { listarUsuariosLocal, obterEnderecoLocal } from "../db"
 
-// Busca de usuário apenas localmente (stub/offline)
 export async function obterUsuario(id: number): Promise<Usuario | null> {
   const usuarios = await listarUsuariosLocal();
   const usuario = usuarios.find(u => u.id === id);

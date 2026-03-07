@@ -64,8 +64,6 @@ export async function sincronizarDados(requestFn: (path: string, options?: Reque
     let sincronizados = 0
     let erros = 0
 
-    // Removido: sincronização de usuários com o servidor (modo offline)
-
     console.log('\nSincronizando entrevistas...')
     for (const entrevista of entrevistas) {
       try {

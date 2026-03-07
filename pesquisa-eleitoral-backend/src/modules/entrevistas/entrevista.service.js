@@ -94,7 +94,6 @@ async function listarEntrevistas(filtros = {}) {
     where.finalizada = filtros.finalizada
   }
 
-  // Como dataInicio é String no banco, precisamos usar comparação de strings
   if (filtros.dataInicio || filtros.dataFim) {
     where.dataInicio = {}
     if (filtros.dataInicio) {
@@ -108,7 +107,6 @@ async function listarEntrevistas(filtros = {}) {
   console.log('Filtros aplicados:', JSON.stringify(where, null, 2))
   console.log('Filtros recebidos:', JSON.stringify(filtros, null, 2))
 
-  // Debug: verificar todas as entrevistas do pesquisador (sem filtro de data)
   if (filtros.pesquisadorId && (filtros.dataInicio || filtros.dataFim)) {
     const todasDoPesquisador = await prisma.entrevista.findMany({
       where: { 
@@ -144,7 +142,6 @@ async function listarEntrevistas(filtros = {}) {
 
   console.log(`Total de entrevistas encontradas: ${entrevistas.length}`)
   
-  // Log detalhado das datas
   console.log('Datas das entrevistas (primeiras 10):')
   entrevistas.slice(0, 10).forEach(e => {
     console.log(`  ID: ${e.id} | Pesquisador: ${e.pesquisadorId} | Finalizada: ${e.finalizada} | Início: ${e.dataInicio}`)

@@ -86,7 +86,6 @@ export function Pessoais() {
         telefone: telefone || undefined,
       })
 
-      // Salva o usuário atualizado no SQLite local
       await saveUsuarioLocal({
         ...session.user,
         nome: response.nome || '',
@@ -103,7 +102,6 @@ export function Pessoais() {
         },
         session.token
       )
-      // Recarrega a sessão do AsyncStorage para garantir persistência
       const sessReloaded = await getSession()
       setSessionState(sessReloaded)
 

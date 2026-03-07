@@ -8,7 +8,6 @@ export async function responderQuestao(
   opcaoTexto?: string | null,
   justificativa?: string | null,
 ) {
-  // Sempre salvar apenas localmente
   await dbService.salvarRespostaLocal({
     questaoId,
     entrevistaId,
@@ -16,5 +15,4 @@ export async function responderQuestao(
     justificativa,
     syncStatus: 'pending',
   })
-  // Nenhuma tentativa de envio ao servidor
 }

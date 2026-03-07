@@ -28,7 +28,6 @@ export function Status({}) {
           const mes = hoje.getMonth()
           const dia = hoje.getDate()
           
-          // Usar hora local
           const inicioHoje = new Date(ano, mes, dia, 0, 0, 0, 0)
           const fimHoje = new Date(ano, mes, dia, 23, 59, 59, 999)
           const inicioSemana = new Date(ano, mes, dia - 6, 0, 0, 0, 0)

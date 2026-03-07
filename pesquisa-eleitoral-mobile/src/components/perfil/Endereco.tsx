@@ -95,7 +95,6 @@ export function Endereco() {
 
       if (enderecoId) {
         enderecoAtualizado = await atualizarEndereco(enderecoId, enderecoData)
-        // Sempre atualiza o usuario com o enderecoId após editar
         await atualizarEntrevistado(session.user.id, {
           enderecoId: enderecoId
         })
@@ -108,8 +107,6 @@ export function Endereco() {
         })
       }
 
-
-      // Normaliza campos do endereço para string | undefined
       const enderecoNormalizado = {
         ...enderecoAtualizado,
         logradouro: enderecoAtualizado.logradouro || undefined,
@@ -121,8 +118,6 @@ export function Endereco() {
         cep: enderecoAtualizado.cep || undefined,
       }
 
-
-      // Após salvar, recarrega o usuário/endereço do banco local para garantir que o dado exibido é o persistido
       const usuarioAtualizado = await obterUsuario(session.user.id)
       if (usuarioAtualizado) {
         setSessionState((prev) => prev ? {
@@ -144,7 +139,6 @@ export function Endereco() {
         }
       }
 
-      // Salva o usuário atualizado no SQLite local (garante que enderecoId é persistido)
       await saveUsuarioLocal({
         ...session.user,
         enderecoId: enderecoId,
@@ -159,7 +153,6 @@ export function Endereco() {
         },
         session.token
       )
-      // Recarrega a sessão do AsyncStorage para garantir persistência
       const sessReloaded = await getSession()
       setSessionState(sessReloaded)
 

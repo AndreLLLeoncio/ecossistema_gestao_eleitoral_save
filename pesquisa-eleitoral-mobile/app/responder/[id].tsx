@@ -88,7 +88,6 @@ export default function ResponderScreen() {
           setError('Entrevista não encontrada')
           return
         }
-        // Garante que questionario sempre existe e tem questoes
         const entrevista: Entrevista = {
           id: entrevistaRaw.id,
           questionario: {

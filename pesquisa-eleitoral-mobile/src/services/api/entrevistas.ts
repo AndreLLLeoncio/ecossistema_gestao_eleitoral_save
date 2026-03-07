@@ -10,7 +10,6 @@ export async function iniciarEntrevista(payload: {
   latitude?: number
   longitude?: number
 }) {
-  // Sempre criar apenas no banco local
   const dataInicio = getLocalISOString()
   const entrevistaId = await dbService.criarEntrevistaLocal({
     ...payload,
@@ -20,7 +19,6 @@ export async function iniciarEntrevista(payload: {
 }
 
 export async function obterEntrevista(id: number) {
-  // Sempre buscar apenas localmente
   return await dbService.obterEntrevistaLocal(id)
 }
 
@@ -35,7 +33,6 @@ export async function listarEntrevistas(filtros?: {
   const online = getIsOnline()
   console.log(`Listar entrevistas - Online: ${online}`)
 
-  // Sempre buscar apenas localmente
   return await dbService.listarEntrevistasLocais(filtros)
 }
 
@@ -46,6 +43,5 @@ export async function finalizarEntrevista(id: number) {
 
   await dbService.finalizarEntrevistaLocal(id, dataFim)
 
-  // Sempre finalizar apenas localmente
   return
 }

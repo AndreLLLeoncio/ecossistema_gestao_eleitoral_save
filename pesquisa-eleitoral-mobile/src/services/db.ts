@@ -162,7 +162,6 @@ export async function initializeDatabase() {
       await database.execAsync(sql)
     }
 
-    // Migrações para campos novos
     try { await database.execAsync(`ALTER TABLE usuarios ADD COLUMN cpf TEXT`) } catch (error) {}
     try { await database.execAsync(`ALTER TABLE usuarios ADD COLUMN enderecoId INTEGER`) } catch (error) {}
     try { await database.execAsync(`ALTER TABLE usuarios ADD COLUMN profileImage TEXT`) } catch (error) {}
@@ -206,7 +205,7 @@ export interface Usuario {
   idade?: number
   enderecoId?: number
   perfilId: number
-  profileImage?: string // url ou base64
+  profileImage?: string
   endereco?: Endereco
 }
 

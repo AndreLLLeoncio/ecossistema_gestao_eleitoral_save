@@ -110,7 +110,6 @@ export function Lista({ filtro }: ListaProps) {
           const totalQuestoes = entrevista.questionario?.questoes?.length || 0
           const respostasCount = entrevista.respostas?.length || 0
 
-          // Permitir editar apenas entrevistas não finalizadas
           const isPendente = !entrevista.finalizada
 
           const handlePress = () => {

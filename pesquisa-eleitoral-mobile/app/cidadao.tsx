@@ -15,13 +15,13 @@ export default function Cidadao() {
       <Progress currentStep={1} />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}  // <-- igual ao login
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
         keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
       >
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 20 }}
           keyboardShouldPersistTaps="handled"
-          style={{ flex: 1 }}  // <-- igual ao login
+          style={{ flex: 1 }} 
         >
           <Identificação />
         </ScrollView>

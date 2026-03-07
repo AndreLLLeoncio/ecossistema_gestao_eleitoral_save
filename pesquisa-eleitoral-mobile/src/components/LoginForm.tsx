@@ -39,9 +39,7 @@ export function LoginForm() {
 
     try {
       setLoading(true)
-      // Sempre usa login local, ignorando servidor
       const data = await loginApiLocal(email, senha)
-      // Buscar profileImage separada por userId
       let profileImage: string | undefined = undefined;
       try {
         if (data.usuario?.id) {
@@ -52,7 +50,6 @@ export function LoginForm() {
         console.log('[LoginForm] Erro ao buscar profileImage separada:', e);
       }
       console.log('[LoginForm] Dados do login:', data.usuario);
-      // Usa optional chaining e type assertion para evitar erro de tipo
       const usuarioProfileImage = (data.usuario as { profileImage?: string })?.profileImage;
       console.log('[LoginForm] profileImage separada:', profileImage, '| profileImage do login:', usuarioProfileImage);
       await setSession(
@@ -208,7 +205,7 @@ const styles = StyleSheet.create({
     height: 60,
     width: '100%',
     fontSize: 16,
-    color: '#000', // Garante que os pontinhos fiquem pretos
+    color: '#000',
   },
   eyeIcon: {
     position: 'absolute',

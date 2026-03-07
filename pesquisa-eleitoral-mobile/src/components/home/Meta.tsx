@@ -28,7 +28,6 @@ export function Meta({}) {
           const mes = hoje.getMonth()
           const dia = hoje.getDate()
           
-          // Usar hora local para buscar o dia completo
           const inicioHoje = new Date(ano, mes, dia, 0, 0, 0, 0)
           const fimHoje = new Date(ano, mes, dia, 23, 59, 59, 999)
 

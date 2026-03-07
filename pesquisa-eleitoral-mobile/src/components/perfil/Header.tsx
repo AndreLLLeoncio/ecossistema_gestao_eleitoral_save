@@ -43,12 +43,10 @@ const handlePickImage = async () => {
 
       const destPath = `${pasta}/profile_${userId}.jpg`
       
-      // No Android a URI vem como content:// então precisa copiar assim
       await RNFS.copyFile(originalUri, destPath)
 
             if (userId) {
               await atualizarEntrevistado(userId, { profileImage: `file://${destPath}` })
-              // Salva a imagem de perfil separadamente
               try {
                 await AsyncStorage.setItem(`profileImage_${userId}`, `file://${destPath}`);
               } catch (e) {

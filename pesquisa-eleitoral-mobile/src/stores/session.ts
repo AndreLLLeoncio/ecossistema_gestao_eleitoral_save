@@ -7,7 +7,7 @@ export type SessionUser = {
   perfil: string
   cpf?: string
   telefone?: string
-  profileImage?: string  // adicione isso
+  profileImage?: string
   enderecoId?: number
   endereco?: {
     id: number

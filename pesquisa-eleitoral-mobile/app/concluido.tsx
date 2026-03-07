@@ -57,7 +57,7 @@ const createStyles = (isSmall: boolean) => StyleSheet.create({
     borderColor: '#E1E8F0',
   },
   icon: {
-    width: isSmall ? 80 : 100,   // tamanho fixo em vez de % para evitar corte
+    width: isSmall ? 80 : 100,  
     height: isSmall ? 80 : 100,
     borderRadius: 999,
     alignSelf: 'center',
@@ -67,7 +67,7 @@ const createStyles = (isSmall: boolean) => StyleSheet.create({
   },
   text: {
     alignItems: 'center',
-    paddingHorizontal: isSmall ? 16 : 0,  // evita text2 vazar nas bordas
+    paddingHorizontal: isSmall ? 16 : 0, 
   },
   text1: {
     fontSize: isSmall ? 22 : 30,
@@ -79,7 +79,7 @@ const createStyles = (isSmall: boolean) => StyleSheet.create({
   text2: {
     color: '#45556C',
     fontSize: isSmall ? 14 : 20,
-    textAlign: 'center',  // centraliza independente do tamanho
+    textAlign: 'center',
   },
   actions: {
     flexDirection: 'column',

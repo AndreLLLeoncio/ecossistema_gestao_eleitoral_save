@@ -35,7 +35,6 @@ export default function RootLayout() {
     dbService.initializeDatabase()
       .then(async () => {
         console.log('BANCO DE DADOS PRONTO PARA USO!\n')
-        // Restaurar sessão do AsyncStorage para a memória
         await getSession();
         setDbReady(true)
       })
@@ -58,7 +57,6 @@ export default function RootLayout() {
       return
     }
 
-    // Sincronização automática removida (não usa mais servidor)
   }, [dbReady, isOnline])
 
   if (!dbReady) {

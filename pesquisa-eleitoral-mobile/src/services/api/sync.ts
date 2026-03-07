@@ -39,7 +39,6 @@ export async function sincronizar() {
     for (const usuario of usuarios) {
       try {
         console.log(`   Usuário local ${usuario.id} (${usuario.nome})`)
-        // Removido: requisição para /usuarios/entrevistados (modo offline)
       } catch (error: any) {
         console.log(`   Erro: ${error.message}`)
         erros++
