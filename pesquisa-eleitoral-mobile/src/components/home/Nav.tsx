@@ -32,7 +32,7 @@ export function Nav({}) {
         </View>
       </View>
       <View style={[styles.sincronia, isOnline ? styles.sincroniaOnline : styles.sincroniaOffline]}>
-        <Feather name="cloud" size={24} color={isOnline ? '#00A53D' : '#d32f2f'} />
+        <Feather name="cloud" size={20} color={isOnline ? '#00A53D' : '#d32f2f'} />
         <Text style={[styles.sincroniaTexto, isOnline ? styles.textOnline : styles.textOffline]}>
           {isOnline ? 'Sincronizado' : 'Offline'}
         </Text>
@@ -59,8 +59,8 @@ const styles = StyleSheet.create({
   perfilFoto:{
     borderRadius: 300,
     backgroundColor: '#166bca',
-    width: 50,
-    height: 50,
+    width: 40,
+    height: 40,
     flexShrink: 0,
   },
   perfilTexto:{
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 10,
-    paddingHorizontal: 20,
+    paddingHorizontal: 10,
   },
   sincroniaOnline: {
     backgroundColor: '#baf0cc',
@@ -92,6 +92,7 @@ const styles = StyleSheet.create({
   sincroniaTexto: {
     marginLeft: 8,
     fontWeight: '600',
+    fontSize: 12,
   },
   textOnline: {
     color: '#00A53D',

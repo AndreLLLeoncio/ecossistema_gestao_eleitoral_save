@@ -193,9 +193,12 @@ export default function ResponderScreen() {
     <View style={[styles.screen, { paddingBottom: insets.bottom }]}> 
       <Stack.Screen options={{ headerShown: false }} />
       <Navbar />
+      <View style={styles.titulo}>
+        <Text style={styles.tituloText}>{entrevista.questionario.titulo}</Text>
+      </View>
       <Progress currentStep={2} />
       <View style={styles.header}>
-        <Text>{entrevista.questionario.titulo}</Text>
+        
         <View style={styles.progressRow}>
           <Text style={styles.progressText}>
             Questão {currentQuestionIndex + 1} de {questoes.length}
@@ -305,6 +308,16 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: '#F8F9FB',
+  },
+  titulo: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    backgroundColor: '#fff',
+  },
+  tituloText: {
+    fontWeight: '700',
+    fontSize: 17,
+    color: '#1C398E'
   },
   header: {
     gap: 4,
