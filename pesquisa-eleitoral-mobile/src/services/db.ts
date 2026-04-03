@@ -533,6 +533,21 @@ export async function finalizarEntrevistaLocal(id: number, dataFim?: string) {
   }
 }
 
+export async function excluirEntrevistaLocal(id: number) {
+  try {
+    await ensureDatabaseInitialized()
+    const database = getDb()
+
+    await database.execAsync(`
+      DELETE FROM respostas WHERE entrevistaId = ${id};
+      DELETE FROM entrevistas WHERE id = ${id};
+    `)
+  } catch (error) {
+    console.error('Erro ao excluir entrevista:', error)
+    throw error
+  }
+}
+
 
 export async function salvarRespostaLocal(resposta: Partial<Resposta>) {
   try {

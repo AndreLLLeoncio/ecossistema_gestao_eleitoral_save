@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ActivityIndicator,
+  BackHandler,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,6 +13,7 @@ import {
   Platform,     
 } from 'react-native'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
+import { useFocusEffect } from 'expo-router'
 import { Navbar } from '@/src/components/Navbar'
 import Feather from '@expo/vector-icons/Feather';
 import { Progress } from '@/src/components/Progress'
@@ -18,7 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ThemedText } from '../../src/components/ThemedText'
 import { ThemedView } from '../../src/components/ThemedView'
 import { obterEntrevista } from '../../src/services/api'
-import { salvarRespostaLocal, finalizarEntrevistaLocal, obterRespostasPorEntrevistaId } from '../../src/services/db'
+import { salvarRespostaLocal, finalizarEntrevistaLocal, obterRespostasPorEntrevistaId, excluirEntrevistaLocal } from '../../src/services/db'
 import { getSession } from '../../src/stores/session'
 
 type Opcao = {
@@ -61,6 +64,7 @@ export default function ResponderScreen() {
   const [error, setError] = useState<string | null>(null)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const respostasRef = useRef<RespostaState>({})
+  const [showCancelarModal, setShowCancelarModal] = useState(false)
 
   useEffect(() => {
     let mounted = true;
@@ -138,6 +142,24 @@ export default function ResponderScreen() {
   useEffect(() => {
     respostasRef.current = respostas
   }, [respostas])
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        if (currentQuestionIndex > 0) {
+          setCurrentQuestionIndex((prev) => Math.max(prev - 1, 0))
+          return true
+        }
+        return false
+      }
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress)
+
+      return () => {
+        subscription.remove()
+      }
+    }, [currentQuestionIndex])
+  )
 
   const persistirRespostas = async (respostasParaSalvar: RespostaState) => {
     if (!entrevistaId) return
@@ -222,6 +244,26 @@ export default function ResponderScreen() {
       setError(err.message || 'Erro ao finalizar entrevista')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const handleCancelar = () => {
+    setShowCancelarModal(true)
+  }
+
+  const confirmarCancelar = async () => {
+    setShowCancelarModal(false)
+
+    try {
+      if (entrevistaId) {
+        await excluirEntrevistaLocal(entrevistaId)
+      }
+      setRespostas({})
+      respostasRef.current = {}
+      setCurrentQuestionIndex(0)
+      setError(null)
+    } finally {
+      router.replace('/home')
     }
   }
 
@@ -367,11 +409,52 @@ export default function ResponderScreen() {
                 <ThemedText style={styles.buttonText}>Próxima</ThemedText>
                 <Feather name="arrow-right" size={20} color="#fff" />
               </Pressable>
+
+
             )}
+
+          </View>
+          <View style={styles.cancelarContainer}>
+            <Pressable onPress={handleCancelar} style={styles.cancelarButton}>
+              <Text style={styles.cancelarText}>Cancelar</Text>
+            </Pressable>
           </View>
         </View>
       </ScrollView>
       </KeyboardAvoidingView>
+
+      <Modal
+        transparent
+        visible={showCancelarModal}
+        animationType="fade"
+        onRequestClose={() => setShowCancelarModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Cancelar questionário</Text>
+            <Text style={styles.modalText}>
+              Se você cancelar agora, todas as respostas deste formulário serão apagadas e você
+              voltará para a home.
+            </Text>
+
+            <View style={styles.modalActions}>
+              <Pressable
+                style={[styles.modalButton, styles.modalButtonSecondary]}
+                onPress={() => setShowCancelarModal(false)}
+              >
+                <Text style={styles.modalButtonSecondaryText}>Manter</Text>
+              </Pressable>
+
+              <Pressable
+                style={[styles.modalButton, styles.modalButtonDanger]}
+                onPress={confirmarCancelar}
+              >
+                <Text style={styles.modalButtonDangerText}>Cancelar e sair</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   )
 }
@@ -572,5 +655,78 @@ const styles = StyleSheet.create({
   },
   error: {
     color: '#dc2626',
+  },
+  cancelarContainer: {
+    marginTop: 30,
+    alignItems: 'center',
+  },
+  cancelarButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+  },
+  cancelarText: {
+    color: '#dc2626',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 420,
+    borderRadius: 24,
+    backgroundColor: '#fff',
+    padding: 24,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 8,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#0F172A',
+  },
+  modalText: {
+    marginTop: 10,
+    fontSize: 15,
+    lineHeight: 22,
+    color: '#475569',
+  },
+  modalActions: {
+    marginTop: 24,
+    flexDirection: 'row',
+    gap: 12,
+  },
+  modalButton: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  modalButtonSecondary: {
+    backgroundColor: '#E2E8F0',
+  },
+  modalButtonSecondaryText: {
+    color: '#0F172A',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  modalButtonDanger: {
+    backgroundColor: '#DC2626',
+  },
+  modalButtonDangerText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '700',
   },
 })
