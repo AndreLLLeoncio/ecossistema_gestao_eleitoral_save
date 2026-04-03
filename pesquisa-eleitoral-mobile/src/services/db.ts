@@ -2,7 +2,15 @@ export async function obterRespostasPorEntrevistaId(entrevistaId: number) {
   await ensureDatabaseInitialized();
   const database = getDb();
   return await database.getAllAsync(
-    `SELECT * FROM respostas WHERE entrevistaId = ?`,
+    `SELECT r.*
+     FROM respostas r
+     INNER JOIN (
+       SELECT questaoId, MAX(id) AS maxId
+       FROM respostas
+       WHERE entrevistaId = ?
+       GROUP BY questaoId
+     ) ultimas ON ultimas.maxId = r.id
+     ORDER BY r.id ASC`,
     [entrevistaId]
   );
 }
@@ -530,10 +538,29 @@ export async function salvarRespostaLocal(resposta: Partial<Resposta>) {
   try {
     await ensureDatabaseInitialized()
     const database = getDb()
+    if (!resposta.questaoId || !resposta.entrevistaId) {
+      throw new Error('questaoId e entrevistaId são obrigatórios para salvar resposta')
+    }
+
+    const respostaExistente: any = await database.getFirstAsync(
+      `SELECT id FROM respostas WHERE questaoId = ? AND entrevistaId = ? ORDER BY id DESC LIMIT 1`,
+      [resposta.questaoId, resposta.entrevistaId]
+    )
+
+    if (respostaExistente?.id) {
+      await database.runAsync(
+        `UPDATE respostas
+         SET opcaoTexto = ?, justificativa = ?, syncStatus = 'pending'
+         WHERE id = ?`,
+        [resposta.opcaoTexto ?? null, resposta.justificativa ?? null, respostaExistente.id]
+      )
+      return respostaExistente.id
+    }
+
     const result = await database.runAsync(
       `INSERT INTO respostas (questaoId, entrevistaId, opcaoTexto, justificativa, syncStatus)
        VALUES (?, ?, ?, ?, ?)`,
-      [resposta.questaoId ?? null, resposta.entrevistaId ?? null, resposta.opcaoTexto ?? null, resposta.justificativa ?? null, 'pending']
+      [resposta.questaoId, resposta.entrevistaId, resposta.opcaoTexto ?? null, resposta.justificativa ?? null, 'pending']
     )
     return result.lastInsertRowId
   } catch (error) {

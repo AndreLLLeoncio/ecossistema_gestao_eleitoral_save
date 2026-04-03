@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   Pressable,
@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ThemedText } from '../../src/components/ThemedText'
 import { ThemedView } from '../../src/components/ThemedView'
 import { obterEntrevista } from '../../src/services/api'
-import { salvarRespostaLocal, finalizarEntrevistaLocal } from '../../src/services/db'
+import { salvarRespostaLocal, finalizarEntrevistaLocal, obterRespostasPorEntrevistaId } from '../../src/services/db'
 import { getSession } from '../../src/stores/session'
 
 type Opcao = {
@@ -60,6 +60,7 @@ export default function ResponderScreen() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
+  const respostasRef = useRef<RespostaState>({})
 
   useEffect(() => {
     let mounted = true;
@@ -96,6 +97,30 @@ export default function ResponderScreen() {
             questoes: entrevistaRaw.questionario?.questoes ?? [],
           },
         }
+        const respostasSalvas: any[] = await obterRespostasPorEntrevistaId(entrevistaId)
+        if (!mounted) return
+
+        const respostasIniciais = respostasSalvas.reduce((acc, resposta) => {
+          if (!resposta?.questaoId) return acc
+          acc[resposta.questaoId] = {
+            opcaoTexto: resposta.opcaoTexto ?? undefined,
+            justificativa: resposta.justificativa ?? undefined,
+          }
+          return acc
+        }, {} as RespostaState)
+
+        const questoes = entrevista.questionario.questoes
+        const primeiraSemResposta = questoes.findIndex(
+          (q) => !respostasIniciais[q.id]?.opcaoTexto
+        )
+
+        if (questoes.length > 0) {
+          setCurrentQuestionIndex(
+            primeiraSemResposta === -1 ? questoes.length - 1 : primeiraSemResposta
+          )
+        }
+
+        setRespostas(respostasIniciais)
         setEntrevista(entrevista)
       } catch (err: any) {
         if (!mounted) return
@@ -110,7 +135,35 @@ export default function ResponderScreen() {
     }
   }, [session, entrevistaId])
 
-  const handleResponder = (questaoId: number, opcaoTexto?: string, justificativa?: string) => {
+  useEffect(() => {
+    respostasRef.current = respostas
+  }, [respostas])
+
+  const persistirRespostas = async (respostasParaSalvar: RespostaState) => {
+    if (!entrevistaId) return
+
+    const entradas = Object.entries(respostasParaSalvar)
+    for (const [questaoIdStr, resposta] of entradas) {
+      if (!resposta?.opcaoTexto) continue
+      const questaoId = Number(questaoIdStr)
+      if (!Number.isFinite(questaoId)) continue
+
+      await salvarRespostaLocal({
+        questaoId,
+        entrevistaId,
+        opcaoTexto: resposta.opcaoTexto,
+        justificativa: resposta.justificativa,
+      })
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      void persistirRespostas(respostasRef.current)
+    }
+  }, [entrevistaId])
+
+  const handleResponder = async (questaoId: number, opcaoTexto?: string, justificativa?: string) => {
     setRespostas((prev) => ({
       ...prev,
       [questaoId]: {
@@ -118,11 +171,30 @@ export default function ResponderScreen() {
         justificativa,
       },
     }))
+
+    if (!entrevistaId || !opcaoTexto) return
+
+    try {
+      await salvarRespostaLocal({
+        questaoId,
+        entrevistaId,
+        opcaoTexto,
+        justificativa,
+      })
+    } catch (err) {
+      console.error('Erro ao salvar progresso da resposta:', err)
+    }
   }
 
-  const handleProxima = () => {
-    if (entrevista && currentQuestionIndex < entrevista.questionario.questoes.length - 1) {
+  const handleProxima = async () => {
+    if (!entrevista || currentQuestionIndex >= entrevista.questionario.questoes.length - 1) return
+
+    try {
+      await persistirRespostas(respostasRef.current)
       setCurrentQuestionIndex((prev) => prev + 1)
+    } catch (err) {
+      setError('Não foi possível salvar o progresso')
+      console.error('Erro ao salvar antes de avançar:', err)
     }
   }
 
@@ -142,18 +214,7 @@ export default function ResponderScreen() {
       setSaving(true)
       setError(null)
 
-      const questoes = entrevista.questionario.questoes
-      for (const questao of questoes) {
-        const resposta = respostas[questao.id]
-        if (resposta) {
-          await salvarRespostaLocal({
-            questaoId: questao.id,
-            entrevistaId: entrevistaId,
-            opcaoTexto: resposta.opcaoTexto,
-            justificativa: resposta.justificativa,
-          })
-        }
-      }
+      await persistirRespostas(respostasRef.current)
 
       await finalizarEntrevistaLocal(entrevistaId)
       router.replace('/concluido')
@@ -184,9 +245,20 @@ export default function ResponderScreen() {
   }
 
   const questoes = entrevista.questionario.questoes
+  if (questoes.length === 0) {
+    return (
+      <ThemedView style={styles.screen}>
+        <ThemedText style={styles.error}>Nenhuma questão encontrada para esta entrevista</ThemedText>
+        <Pressable style={styles.button} onPress={() => router.replace('/cidadao')}>
+          <ThemedText style={styles.buttonText}>Voltar</ThemedText>
+        </Pressable>
+      </ThemedView>
+    )
+  }
+
   const questaoAtual = questoes[currentQuestionIndex]
   const respostaAtual = respostas[questaoAtual.id] || {}
-  const totalRespondidas = Object.keys(respostas).length
+  const totalRespondidas = questoes.filter((q) => !!respostas[q.id]?.opcaoTexto).length
   const progresso = Math.round(((currentQuestionIndex + 1) / questoes.length) * 100)
 
   return (
@@ -203,7 +275,7 @@ export default function ResponderScreen() {
           <Text style={styles.progressText}>
             Questão {currentQuestionIndex + 1} de {questoes.length}
           </Text>
-          <Text style={styles.progressPercent}>{progresso}% concluído</Text>
+          <Text style={styles.progressPercent}>{totalRespondidas}/{questoes.length} respondidas</Text>
         </View>
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: `${progresso}%` }]} />
